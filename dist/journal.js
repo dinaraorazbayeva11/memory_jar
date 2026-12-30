@@ -1,0 +1,70 @@
+/* Daily prompts, reflections and the year-end letter. Local-only data. */
+const JOURNAL_PROMPTS={
+ memory:[
+ 'Что из сегодняшнего дня захочется вспомнить через год?',
+ 'Кому или чему хочется сказать «спасибо» за этот день?',
+ 'Какой приятный запах был сегодня рядом: свежий воздух, любимый парфюм?',
+ 'Что красивого попалось на глаза: небо, красивое оформление?',
+ 'Какое прикосновение было приятным: тёплая кружка, мягкий свитер, объятие?',
+ 'Какой звук сегодня был приятным: чей-то голос, хорошая песня?',
+ 'Что вкусного было сегодня, пусть даже просто чай?',
+ 'Когда сегодня появилась улыбка, хотя бы на секунду?',
+ 'Какую минуту дня хотелось бы поставить на паузу?',
+ 'Что сегодня пошло лучше, чем ожидалось?',
+ 'Где сегодня было спокойно?',
+ 'Что сегодня придало сил?',
+ 'Что сегодня случилось впервые или наконец-то?',
+ 'С кем сегодня было приятно пообщаться?',
+ 'Что сегодня удалось сделать для себя?',
+ 'Какое слово или фраза сегодня зацепили?',
+ 'Какая маленькая победа была сегодня?',
+ 'Что нового удалось узнать или заметить?',
+ 'Какие добрые слова прозвучали сегодня — тебе или от тебя?',
+ 'Какое дело сегодня было приятно закончить?'
+ ]};
+const promptStorage='good2027_prompt_decks_v2';
+let promptDecks={};try{promptDecks=JSON.parse(localStorage.getItem(promptStorage)||'{}')||{}}catch{}
+let promptTimer=0,promptFade=0,promptKind=null,promptCurrent=null,promptDay=null;
+function shuffled(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+// The opening question is fixed; the other 19 form a shuffled, persistent deck.
+function nextDeckPrompt(kind){
+ const pool=JOURNAL_PROMPTS[kind],s=promptDecks[kind]||(promptDecks[kind]={remaining:[],last:null});
+ if(!Array.isArray(s.remaining)||s.remaining.some(i=>!Number.isInteger(i)||i<0||i>=pool.length))s.remaining=[];
+ s.remaining=[...new Set(s.remaining.filter(i=>i!==0))];
+ if(!s.remaining.length){
+   s.remaining=shuffled(pool.map((_,i)=>i).slice(1));
+   if(s.remaining[0]===s.last&&s.remaining.length>1)[s.remaining[0],s.remaining[1]]=[s.remaining[1],s.remaining[0]];
+ }
+ const ix=s.remaining.shift();s.last=ix;
+ try{localStorage.setItem(promptStorage,JSON.stringify(promptDecks))}catch{}
+ return pool[ix]
+}
+function stopPromptClock(){clearTimeout(promptTimer);clearTimeout(promptFade);promptTimer=promptFade=0;$('activePrompt').classList.remove('fading')}
+function canAutoPrompt(){return composeMode==='editor'&&activePage==='home'&&!document.hidden&&!document.querySelector('dialog[open]')&&$('note').value.length===0}
+function schedulePrompt(){clearTimeout(promptTimer);if(canAutoPrompt())promptTimer=setTimeout(()=>advancePrompt(),7000)}
+function setPrompt(reset=false){stopPromptClock();const day=iso(new Date());if(reset||promptKind!==entryKind||promptDay!==day||!promptCurrent){promptKind=entryKind;promptDay=day;promptCurrent=JOURNAL_PROMPTS[entryKind][0]}$('activePrompt').hidden=false;$('promptText').textContent=promptCurrent;schedulePrompt()}
+function advancePrompt(manual=false){if(composeMode!=='editor'||(!manual&&!canAutoPrompt()))return;stopPromptClock();const card=$('activePrompt');card.classList.add('fading');const swap=()=>{if(composeMode!=='editor'||(!manual&&!canAutoPrompt())){card.classList.remove('fading');return}promptCurrent=nextDeckPrompt(entryKind);promptKind=entryKind;promptDay=iso(new Date());$('promptText').textContent=promptCurrent;card.classList.remove('fading');schedulePrompt()};if(matchMedia('(prefers-reduced-motion: reduce)').matches)swap();else promptFade=setTimeout(swap,280)}
+function momentsLabel(n){return n+' '+(n%100>=11&&n%100<=14?'мгновений':n%10===1?'мгновение':n%10>=2&&n%10<=4?'мгновения':'мгновений')}
+function picked(list,count=3,seed=''){let a=[...list];let rand=seeded([...seed].reduce((s,c)=>(Math.imul(s,31)+c.charCodeAt(0))>>>0,197));for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,count)}
+function memorySnippet(rec){const b=document.createElement('button');b.type='button';b.className='reflection-memory';const d=document.createElement('small');d.textContent=dateLabel(rec.date);const p=document.createElement('span');const txt=memoryLabel(rec);p.textContent=txt.length>180?txt.slice(0,180)+'…':txt;b.append(d,p);const photo=rec.files.find(f=>f.kind==='photo');if(photo){const im=document.createElement('img');im.src=url(photo.blob);im.alt='Фото воспоминания';b.append(im)}b.onclick=()=>openMemory(rec);return b}
+function renderSavedReflection(){let box=$('savedReflection');box.replaceChildren();const past=records.filter(r=>r.date<selected);if(!past.length){$('savedReflectionWrap').hidden=true;return}$('savedReflectionWrap').hidden=false;box.append(memorySnippet(picked(past,1,selected+'saved')[0]))}
+function monthAgo(s){const d=dateObj(s);const y=d.getFullYear(),m=d.getMonth(),day=d.getDate(),last=new Date(y,m,0).getDate();return iso(new Date(y,m-1,Math.min(day,last)))}
+const monthForms=['Твой январь','Твой февраль','Твой март','Твой апрель','Твой май','Твой июнь','Твой июль','Твой август','Твой сентябрь','Твой октябрь','Твой ноябрь','Твой декабрь'];
+let lastMonthChoice=null;
+function renderReflections(){const anchor=selected||DEFAULT_DATE,prev=monthAgo(anchor),rec=findRec(prev);$('monthAgoCard').hidden=!rec;$('monthAgoContent').replaceChildren();if(rec)$('monthAgoContent').append(memorySnippet(rec));
+ const chosen=$('reflectionMonth');if(!chosen.options.length)MONTHS.forEach((m,i)=>chosen.add(new Option(m,String(i))));
+ if(lastMonthChoice===null)chosen.value=String(dateObj(anchor).getMonth());else chosen.value=String(lastMonthChoice);
+ const m=Number(chosen.value),list=records.filter(r=>dateObj(r.date).getMonth()===m);
+ $('monthlyTitle').textContent=monthForms[m];$('monthlyCount').textContent=list.length?momentsLabel(list.length):'Здесь соберутся твои мгновения этого месяца.';
+ $('monthlySamples').replaceChildren(...picked(list,3,anchor+'month'+m).map(memorySnippet));
+ $('letterStatus').hidden=!prefs.yearLetter?.text;$('letterStatus').textContent=prefs.yearLetter?.text?'Твоё письмо сохранено.':'';
+ const open=iso(new Date())>='2027-12-31';$('letterAction').textContent=prefs.yearLetter?.text?(open?'Открыть письмо':'Письмо сохранено'):'Написать письмо';$('letterAction').disabled=!!prefs.yearLetter?.text&&!open;$('yearCard').hidden=!open;
+ if(open)$('yearCount').textContent=momentsLabel(records.length)+' в копилке';
+}
+function openLetter(){const open=iso(new Date())>='2027-12-31',has=!!prefs.yearLetter?.text;if(has&&!open)return;$('letterDialogTitle').textContent=has?'Письмо себе':'Письмо себе в конец года';$('letterIntro').textContent=has?'Эти слова ждут тебя с '+dateObj(prefs.yearLetter.written).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+'.':'Оно останется закрытым до 31 декабря 2027 года. Письмо хранится на этом устройстве.';$('letterText').value=has?prefs.yearLetter.text:'';$('letterText').readOnly=has;$('sealLetter').hidden=has;$('letterDialog').showModal()}
+function sealLetter(){const t=$('letterText').value.trim();if(!t){toast('Напиши несколько слов, когда захочется.');return}if(prefs.yearLetter?.text)return;const letter={text:t,written:iso(new Date())};try{localStorage.setItem('good2027_prefs',JSON.stringify({...prefs,yearLetter:letter}));prefs.yearLetter=letter;$('letterDialog').close();renderReflections();toast('Письмо сохранено. До встречи 31 декабря!')}catch{toast('Не удалось сохранить письмо на этом устройстве.')}}
+let yearRAF=0;
+function openYearReview(){if(iso(new Date())<'2027-12-31')return;const list=[...records].sort((a,b)=>a.date.localeCompare(b.date));$('yearReviewCount').textContent=momentsLabel(list.length)+' — твоя история 2027 года';$('yearReviewSamples').replaceChildren(...picked(list,3,'year2027').map(memorySnippet));$('yearDialog').showModal();playYearReview()}
+function playYearReview(){cancelAnimationFrame(yearRAF);const list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),cv=$('yearCanvas'),id=theme().id;const render=n=>{const subset=list.slice(0,n);drawScene(cv,id,n,false,prefs.design,specialIndices(subset),memoryDays(subset),difficultIndices(subset))};if(matchMedia('(prefers-reduced-motion: reduce)').matches||!list.length){render(list.length);return}let start=performance.now(),last=-1;function step(now){if(!$('yearDialog').open)return;const t=Math.min(1,(now-start)/4800),n=Math.floor(list.length*(1-Math.pow(1-t,1.2)));if(n!==last){render(n);last=n}if(t<1)yearRAF=requestAnimationFrame(step);else render(list.length)}yearRAF=requestAnimationFrame(step)}
+function renderGemCollection(){const b=$('gemList');b.replaceChildren();for(const r of [...records].sort((a,b)=>a.date.localeCompare(b.date))){const item=document.createElement('button');item.className='gem-entry';item.setAttribute('aria-label',dateLabel(r.date));const im=document.createElement('img');im.src='photos/emerald.png';im.alt='';const d=document.createElement('small');d.textContent=dateLabel(r.date);item.append(im,d);item.onclick=()=>{$('gemDialog').close();openMemory(r)};b.append(item)}$('gemDialogTitle').textContent=momentsLabel(records.length)+' в шкатулке';$('gemDialog').showModal()}
+function wireJournal(){$('gemCollection').onclick=renderGemCollection;$('nextPrompt').onclick=()=>advancePrompt(true);$('note').addEventListener('input',()=>{stopPromptClock();schedulePrompt()});document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPromptClock();else if(composeMode==='editor')setPrompt()});document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>schedulePrompt()));$('reflectionMonth').onchange=e=>{lastMonthChoice=Number(e.target.value);renderReflections()};$('letterAction').onclick=openLetter;$('sealLetter').onclick=sealLetter;$('yearAction').onclick=openYearReview;$('yearReplay').onclick=playYearReview;$('yearDialog').addEventListener('close',()=>cancelAnimationFrame(yearRAF));$('savedShare').onclick=()=>openShare('day',selected);setInterval(()=>{if(iso(new Date())>='2027-12-31'&&$('yearCard').hidden)renderReflections()},30000)}
