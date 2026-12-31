@@ -506,3 +506,4 @@ canvas[data-scene-world="custom"]{aspect-ratio:1/1!important;width:100%;height:a
 .letter-ideas[hidden],.letter-lock[hidden]{display:none}
 .letter-ideas li{padding-left:22px;position:relative}.letter-ideas li:before{content:"✧";position:absolute;left:0;color:var(--gold)}
 .letter-dialog textarea{min-height:170px}
+.ask-dinara{margin:14px 0 4px;padding:13px 16px;border-radius:14px;background:var(--season-note,#f5ead6);color:var(--season-note-ink,#6d5434);font:italic 400 16.5px/1.45 Georgia,"Times New Roman",serif;text-align:center}
