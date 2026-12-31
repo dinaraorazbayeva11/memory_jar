@@ -8,10 +8,17 @@ const fillClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const FILL_GEMS='photos/jewels-oblique-sheet.png',FILL_FISH='photos/ocean-fish-atlas.png';
 const FILL_PHOTO={jarbow:'photos/jarbow-photo-early.webp',jewels:'photos/jewels-stages-early.webp',ocean:'photos/ocean-reef-5x3-empty.webp'};
 
-const FILL_JARBOW=(()=>{const r=fillRng(41027),per=11;let last=-1;return Array.from({length:365},(_,i)=>{
- const layer=Math.floor(i/per),k=(i%per*4+5)%per,u=(k+.5)/per*2-1,back=k%2,half=layer<2?90:layer>30?92:108,w=(i<6?84:64)+r()*14;let kind=Math.floor(r()*7);if(kind===last)kind=(kind+3)%7;last=kind;
- return{x:i?452+u*half+(r()-.5)*12:452,y:(i?424:420)-layer*7.35-(back?8:-2)+(r()-.5)*9-(layer<3?u*u*10:0)-(layer>28?(1-u*u)*(layer-28)*2:0),w,a:(r()-.5)*1.5,flip:r()<.5?1:0,z:-layer+r()*9+(r()<.17?60:0),kind:i?kind:2,note:r()<.3?1:0}
-})})();
+const FILL_JARBOW=(()=>{const r=fillRng(41027),per=11,pts=[];let last=-1;
+ // The share of a new heart that stays in sight among the hearts already there.
+ const seen=(x,y,w,z)=>{const over=pts.filter(p=>p.z>z&&Math.hypot(p.x-x,p.y-y)<(p.w+w)*.45);let free=0;for(let k=0;k<20;k++){const a=k*2.4,q=Math.sqrt((k+.5)/20)*w*.4,X=x+Math.cos(a)*q,Y=y+Math.sin(a)*q*.9;if(!over.some(p=>Math.hypot(p.x-X,(p.y-Y)*1.1)<p.w*.43))free++}return free/20};
+ for(let i=0;i<365;i++){
+  const layer=Math.floor(i/per),k=(i%per*4+5)%per,u=(k+.5)/per*2-1,half=layer<2?90:layer>30?92:108,w=(i<6?84:64)+r()*14;let kind=Math.floor(r()*7);if(kind===last)kind=(kind+3)%7;last=kind;
+  const y=(i?424:420)-layer*7.35-(k%2?8:-2)+(r()-.5)*9-(layer<3?u*u*10:0)-(layer>28?(1-u*u)*(layer-28)*2:0);
+  let x=i?452+u*half+(r()-.5)*12:452,z=-layer+r()*9+(r()<.12?60:0),top=seen(x,y,w,z);
+  for(let t=0;t<14&&top<.34;t++){const at=452+(r()*2-1)*half,free=seen(at,y,w,z);if(free>top){top=free;x=at}}
+  if(top<.34)z=70+i*.01;
+  pts.push({x,y,w,a:(r()-.5)*1.5,flip:r()<.5?1:0,z,kind:i?kind:2,note:r()<.3?1:0});
+ }return pts})();
 // Matte paper: blush, pink, rose, coral, red, crimson and burgundy.
 const HEART_PAPER=[['#f8cdcb','#eeb2b3'],['#f3a9ad','#e58d95'],['#ea7f86','#d9626d'],['#ef8f82','#dd6f66'],['#d4404c','#b92b3a'],['#b3202f','#921524'],['#7a1f33','#5c1324']];
 function fillHeart(kind,note,special){
@@ -39,9 +46,9 @@ const FILL_JEWELS=(()=>{const r=fillRng(88013),A=[252,262],B=[590,231],C=[700,28
 
 const FILL_OCEAN=(()=>{const r=fillRng(60417),pts=[];
  // First come the fish next to us, then small groups, then distant shoals.
- const shoals=Array.from({length:14},(_,g)=>({x:110+(g*283)%690,y:74+(g*97)%250,rx:70+r()*60,ry:22+r()*20,dir:110+(g*283)%690>450?1:-1,kind:[4,5,4,1,0,4,5,3,4,0,5,4,1,5][g],slope:(r()-.5)*.3}));
+ const shoals=Array.from({length:14},(_,g)=>({x:110+(g*283)%690,y:74+(g*97)%250,rx:70+r()*60,ry:22+r()*20,dir:110+(g*283)%690>450?1:-1,kind:[1,5,4,1,0,3,5,3,2,0,5,4,1,5][g],slope:(r()-.5)*.3}));
  for(let i=0;i<365;i++){
-  const near=i<9,mid=i<60,w=near?[124,108,98,92,86,82,78,74,72][i]:mid?40+r()*18:19+r()*13,g=shoals[i%14];let best=null,top=-1e9;
+  const near=i<9,mid=i<60,w=near?[124,108,98,92,86,82,78,74,72][i]:mid?40+r()*18:22+r()*13,g=shoals[i%14];let best=null,top=-1e9;
   for(let k=0;k<(near||mid?120:40);k++){let x,y;
    if(near){x=215+r()*470;y=95+r()*270}else if(mid){x=135+r()*630;y=60+r()*350}else{const a=r()*Math.PI*2,q=Math.sqrt(r());x=g.x+Math.cos(a)*g.rx*q;y=g.y+Math.sin(a)*g.ry*q+Math.cos(a)*g.rx*q*g.slope}
    let gap=200;for(const p of pts)gap=Math.min(gap,Math.hypot(p.x-x,(p.y-y)*1.4)-(p.w+w)*(near?.62:mid?.5:p.w>38?.62:.34));
@@ -69,7 +76,7 @@ function fillItemSprite(id,i,special){
  if(id==='jarbow')return fillHeart(p.kind,p.note,special);
  if(id==='jewels'){const k=special?[4,10][i%2]:p.kind;return fillSprite('gem'+k,FILL_GEMS,FILL_GEM_RECTS[k],150,(c,w,h)=>{c.globalCompositeOperation='color-dodge';c.fillStyle='rgb(96,96,96)';c.fillRect(0,0,w,h);c.globalCompositeOperation='source-atop';const g=c.createRadialGradient(w*.4,h*.32,0,w*.4,h*.32,w*.5);g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h)})}
  const k=special?5:p.kind,far=special?0:p.far;
- return fillSprite('fish'+k+far,FILL_FISH,FILL_FISH_RECTS[k],far?130:300,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h),a=[.1,.27,.44][far];g.addColorStop(0,'rgba(64,176,206,'+a+')');g.addColorStop(1,'rgba(8,92,130,'+(a+.12)+')');c.fillStyle=g;c.fillRect(0,0,w,h)});
+ return fillSprite('fish'+k+far,FILL_FISH,FILL_FISH_RECTS[k],far?130:300,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h),a=[.1,.24,.34][far];g.addColorStop(0,'rgba(64,176,206,'+a+')');g.addColorStop(1,'rgba(8,92,130,'+(a+.12)+')');c.fillStyle=g;c.fillRect(0,0,w,h)});
 }
 function fillDraw(c,id,i,special,o={}){
  const p=FILL_POINTS[id][i],sp=fillItemSprite(id,i,special);if(!sp)return;
