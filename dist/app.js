@@ -158,7 +158,7 @@ function difficultIndices(list=records){return new Set([...list].sort((a,b)=>a.d
 function memoryDays(list=records){return [...list].sort((a,b)=>a.date.localeCompare(b.date)).map(r=>Math.round((Date.parse(r.date)-Date.UTC(2027,0,1))/86400000)+1)}
 function drawScene(canvas,id,n,preview=false,design=null,specials=null,days=null,difficults=null){design=cleanWorldDesign(id,design);artDifficult=difficults||new Set();
 if(!canvas.dataset.sceneW){canvas.dataset.sceneW=canvas.width;canvas.dataset.sceneH=canvas.height}
-const sceneH=id==='stars'?Math.round(+canvas.dataset.sceneW*1.25):['jewels','jar','jarbow','ocean'].includes(id)?Math.round(+canvas.dataset.sceneW*2/3):(id==='mandala'||id==='tulips')?+canvas.dataset.sceneW:+canvas.dataset.sceneH;
+const sceneH=id==='stars'?Math.round(+canvas.dataset.sceneW*1.25):['jewels','jarbow','ocean'].includes(id)?Math.round(+canvas.dataset.sceneW*2/3):(id==='mandala'||id==='tulips')?+canvas.dataset.sceneW:+canvas.dataset.sceneH;
 if(canvas.height!==sceneH)canvas.height=sceneH;
 canvas.dataset.sceneWorld=id;
 if(id==='books')return libraryPaint(canvas,n,specials);

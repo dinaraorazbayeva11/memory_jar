@@ -1,5 +1,5 @@
 /* A single continuous reef, portrayed by progressively fuller photographic scenes. */
-const oceanBg='photos/ocean-reef-original.webp',oceanAtlas='photos/ocean-fish-atlas.png';
+const oceanBg='photos/ocean-reef-5x3-empty.webp',oceanAtlas='photos/ocean-fish-atlas.png';
 realImage(oceanBg);
 const oceanRects=[[37,109,448,313],[526,135,482,278],[1039,95,470,353],[36,635,469,265],[528,641,488,258],[1035,628,487,271]];
 // Foreground schools are bigger/warmer; distant shoals appear blue and smaller.

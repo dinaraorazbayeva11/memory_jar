@@ -141,7 +141,8 @@ body[data-world="tulips"] .scene{width:100%;max-width:540px;align-self:center;fl
 @media(max-width:760px){body[data-world="jewels"] #scene,body[data-world="jewels"] #growthCanvas{aspect-ratio:5/4;object-fit:cover;object-position:center;}}
 
 /* Consistent photographic aspect ratio and a close, centered portrait crop on mobile. */
-#scene[data-scene-world="jar"],#scene[data-scene-world="jarbow"],#scene[data-scene-world="ocean"],canvas[data-scene-world="jar"],canvas[data-scene-world="jarbow"],canvas[data-scene-world="ocean"]{aspect-ratio:3/2;object-fit:contain;width:100%;height:auto;display:block}
+canvas[data-scene-world="jar"]{aspect-ratio:5/3;object-fit:contain;width:100%;height:auto;display:block}
+#scene[data-scene-world="jarbow"],#scene[data-scene-world="ocean"],canvas[data-scene-world="jarbow"],canvas[data-scene-world="ocean"]{aspect-ratio:3/2;object-fit:contain;width:100%;height:auto;display:block}
 @media(max-width:760px){
  body[data-world="jar"] #scene[data-scene-world="jar"],body[data-world="jar"] #growthCanvas,body[data-world="jarbow"] #scene[data-scene-world="jarbow"],body[data-world="jarbow"] #growthCanvas{aspect-ratio:1/1;object-fit:cover;object-position:center}
  body[data-world="ocean"] #scene[data-scene-world="ocean"],body[data-world="ocean"] #growthCanvas{aspect-ratio:5/4;object-fit:cover;object-position:center}
