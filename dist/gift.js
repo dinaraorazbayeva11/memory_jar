@@ -22,11 +22,14 @@ function closeGift(){
   const g=$('giftOpening'),root=document.documentElement;if(!root.classList.contains('gift-open')||g.classList.contains('leaving'))return;
   clearTimeout(giftTimer);g.classList.add('leaving');giftBehind().forEach(e=>e.inert=false);
   if(!prefs.giftSeen){prefs.giftSeen=true;persist()}
+  if(location.search)history.replaceState(null,'',location.pathname);
   setTimeout(()=>{root.classList.remove('gift-open','gift-first');g.classList.remove('opening','opened','leaving');$('giftSnow').replaceChildren();$('giftSparks').replaceChildren();const next=giftClosed;giftClosed=null;if(next)next();else $('giftAgain').focus({preventScroll:true})},380);
 }
+// A link ending in ?gift shows the box to everybody, also to those who have a diary.
+const giftLink=new URLSearchParams(location.search).has('gift');
 // Resolves at once for everybody who has already unwrapped the gift.
 function firstGift(){
-  if(prefs.onboarded||prefs.giftSeen||isInstalled()){document.documentElement.classList.remove('gift-first');return Promise.resolve()}
+  if(!giftLink&&(prefs.onboarded||prefs.giftSeen)||isInstalled()){document.documentElement.classList.remove('gift-first');return Promise.resolve()}
   return new Promise(showGift);
 }
 function wireGift(){
