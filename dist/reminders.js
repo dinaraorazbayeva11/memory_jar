@@ -44,6 +44,6 @@ function showReminderOptions(value){
  if(!schedule){toast('2027 год уже закончился.');return}
  $('reminderDialogTime').textContent='Каждый день в '+schedule.time;
  $('googleReminder').href=googleReminderURL(schedule);
- $('calendarFile').onclick=()=>{download(new Blob([reminderICS(schedule)],{type:'text/calendar;charset=utf-8'}),'Копилка-мгновений-2027.ics');toast('Файл готов. Добавь его в свой календарь.')};
+ $('calendarFile').onclick=async()=>{if(!(await saveFile(new Blob([reminderICS(schedule)],{type:'text/calendar;charset=utf-8'}),'Копилка-мгновений-2027.ics')))return;toast('Файл готов. Добавь его в свой календарь.')};
  $('reminderDialog').showModal();
 }
