@@ -42,7 +42,7 @@ const THEMES=[
 {id:'custom',title:'Моя собственная копилка',desc:'Твоя идея, фото или картинка ИИ',item:'мгновения'}];
 // Curated collection. Changing or retiring a design never removes memory records.
 const GIFT_GROUPS=[
- ['Сокровища и свет',['jewels','stars','eveningTown','snowGlobe','fireflies']],
+ ['Сокровища и свет',['jewels','stars','eveningTown','snowGlobe','fireflies','books']],
  ['Другие оформления',['jar','jarbow','sea','ocean','roseGarden','mandala']],
  ['Собственная идея',['custom']]
  ];
