@@ -10,13 +10,14 @@ const FILL_PHOTO={jarbow:'photos/jarbow-photo-early.webp',jewels:'photos/jewels-
 
 const FILL_JARBOW=(()=>{const r=fillRng(41027),per=11,pts=[];let last=-1;
  // The share of a new heart that stays in sight among the hearts already there.
- const seen=(x,y,w,z)=>{const over=pts.filter(p=>p.z>z&&Math.hypot(p.x-x,p.y-y)<(p.w+w)*.45);let free=0;for(let k=0;k<20;k++){const a=k*2.4,q=Math.sqrt((k+.5)/20)*w*.4,X=x+Math.cos(a)*q,Y=y+Math.sin(a)*q*.9;if(!over.some(p=>Math.hypot(p.x-X,(p.y-Y)*1.1)<p.w*.43))free++}return free/20};
+ const seen=(x,y,w,z)=>{const over=pts.filter(p=>p.z>z&&Math.hypot(p.x-x,p.y-y)<(p.w+w)*.45);let free=0;for(let k=0;k<48;k++){const a=k*2.4,q=Math.sqrt((k+.5)/48)*w*.44,X=x+Math.cos(a)*q,Y=y+Math.sin(a)*q*.9;if(!over.some(p=>Math.hypot(p.x-X,(p.y-Y)*1.1)<p.w*.43))free++}return free/48};
  for(let i=0;i<365;i++){
   const layer=Math.floor(i/per),k=(i%per*4+5)%per,u=(k+.5)/per*2-1,half=layer<2?90:layer>30?92:108,w=(i<6?84:64)+r()*14;let kind=Math.floor(r()*7);if(kind===last)kind=(kind+3)%7;last=kind;
-  const y=(i?424:420)-layer*7.35-(k%2?8:-2)+(r()-.5)*9-(layer<3?u*u*10:0)-(layer>28?(1-u*u)*(layer-28)*2:0);
-  let x=i?452+u*half+(r()-.5)*12:452,z=-layer+r()*9+(r()<.12?60:0),top=seen(x,y,w,z);
-  for(let t=0;t<14&&top<.34;t++){const at=452+(r()*2-1)*half,free=seen(at,y,w,z);if(free>top){top=free;x=at}}
-  if(top<.34)z=70+i*.01;
+  let y=(i?424:420)-layer*7.35-(k%2?8:-2)+(r()-.5)*9-(layer<3?u*u*10:0)-(layer>28?(1-u*u)*(layer-28)*2:0);
+  let x=i?452+u*half+(r()-.5)*12:452,z=-i*.09,top=seen(x,y,w,z);
+  for(let t=0;t<18&&top<.16;t++){const at=452+(r()*2-1)*half,free=seen(at,y,w,z);if(free>top){top=free;x=at}}
+  // Some lie lower, right at the glass, and leave the top of the pile open.
+  if(top<.13||i>14&&r()<.2){z=70+i*.01;y=Math.min(424,y+20+r()*16)}
   pts.push({x,y,w,a:(r()-.5)*1.5,flip:r()<.5?1:0,z,kind:i?kind:2,note:r()<.3?1:0});
  }return pts})();
 // Matte paper: blush, pink, rose, coral, red, crimson and burgundy.
@@ -46,13 +47,13 @@ const FILL_JEWELS=(()=>{const r=fillRng(88013),A=[252,262],B=[590,231],C=[700,28
 
 const FILL_OCEAN=(()=>{const r=fillRng(60417),pts=[];
  // First come the fish next to us, then small groups, then distant shoals.
- const shoals=Array.from({length:14},(_,g)=>({x:110+(g*283)%690,y:74+(g*97)%250,rx:70+r()*60,ry:22+r()*20,dir:110+(g*283)%690>450?1:-1,kind:[1,5,4,1,0,3,5,3,2,0,5,4,1,5][g],slope:(r()-.5)*.3}));
+ const shoals=Array.from({length:14},(_,g)=>({x:110+(g*283)%690,y:74+(g*97)%250,rx:110+r()*70,ry:38+r()*26,dir:110+(g*283)%690>450?1:-1,kind:[1,5,4,1,0,3,5,3,2,0,5,4,1,5][g],slope:(r()-.5)*.3}));
  for(let i=0;i<365;i++){
   const near=i<9,mid=i<60,w=near?[124,108,98,92,86,82,78,74,72][i]:mid?40+r()*18:22+r()*13,g=shoals[i%14];let best=null,top=-1e9;
   for(let k=0;k<(near||mid?120:40);k++){let x,y;
-   if(near){x=215+r()*470;y=95+r()*270}else if(mid){x=135+r()*630;y=60+r()*350}else{const a=r()*Math.PI*2,q=Math.sqrt(r());x=g.x+Math.cos(a)*g.rx*q;y=g.y+Math.sin(a)*g.ry*q+Math.cos(a)*g.rx*q*g.slope}
+   if(near){x=215+r()*470;y=95+r()*270}else if(mid){x=135+r()*630;y=60+r()*350}else{const a=r()*Math.PI*2,q=Math.sqrt(r());x=g.x+Math.cos(a)*g.rx*q;y=g.y+Math.sin(a)*g.ry*q+Math.cos(a)*g.rx*q*g.slope;if(k>25||x<105||x>795||y<42||y>400){x=105+r()*690;y=45+r()*340}}
    let gap=200;for(const p of pts)gap=Math.min(gap,Math.hypot(p.x-x,(p.y-y)*1.4)-(p.w+w)*(near?.62:mid?.5:p.w>38?.62:.34));
-   if(!near&&!mid)gap=Math.min(gap,4)+r()*3;if(gap>top){top=gap;best=[x,y]}}
+   if(!near&&!mid)gap+=k>25?-7:r()*2;if(gap>top){top=gap;best=[x,y]}}
   if(!i)best=[440,262];
   pts.push({x:fillClamp(best[0],100,800),y:fillClamp(best[1],40,415),w,a:(r()-.5)*.16,kind:near?[2,1,0,3,5,4,2,0,1][i]:mid?Math.floor(r()*6):g.kind,dir:near||mid?(best[0]>590?1:best[0]<310?-1:r()<.5?-1:1):g.dir,far:near?0:mid?1:2,phase:r()*6.28,z:w})
  }return pts})();
