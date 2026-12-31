@@ -2,27 +2,27 @@
 const ROSE_ROOT='photos/rose-garden/';
 const RD_WORLD_IDS=new Set(['roseGarden','eveningTown','snowGlobe']);
 function rdRng(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
-// The rose under the glass is the heart of the garden. Every memory opens one more
-// rose around it, cut from the photograph of the same garden in full bloom.
-function roseBloom(c,atlas,i,special,open=1){
- const [x,y,size,kind,turn,mirror]=ROSE_BLOOMS[i],w=size*1.18*open;if(w<1)return;
- c.save();c.translate(x,y);
- const g=c.createRadialGradient(0,size*.1,size*.2,0,size*.1,size*.72);g.addColorStop(0,'rgba(6,14,10,.62)');g.addColorStop(1,'rgba(6,14,10,0)');c.globalAlpha=open;c.fillStyle=g;c.fillRect(-size,-size,size*2,size*2);
- if(special){const h=c.createRadialGradient(0,0,size*.3,0,0,size*.95);h.addColorStop(0,'rgba(255,214,120,.75)');h.addColorStop(1,'rgba(255,214,120,0)');c.fillStyle=h;c.fillRect(-size,-size,size*2,size*2)}
- c.globalAlpha=Math.min(1,open*1.6);c.rotate(turn-(1-open)*1.1);if(mirror)c.scale(-1,1);c.imageSmoothingQuality='high';
- c.drawImage(atlas,(kind%6)*160,Math.floor(kind/6)*160,160,160,-w/2,-w/2,w,w);c.restore();
+// The rose under the glass is the heart of the garden. The roses around it are the
+// real ones of the same garden photographed in full bloom, with the leaves next to them.
+const ROSE_FULL='photos/rose-prince-stage3-full-bloom-5x3.webp',ROSE_SIZES=[0,.66,.84,1],rosePatches=new Map();
+function rosePatch(full,x,y,r){
+ const key=x+':'+y;if(rosePatches.has(key))return rosePatches.get(key);
+ const R=Math.ceil(r*1.5),s=document.createElement('canvas');s.width=s.height=R*4;const c=s.getContext('2d');c.scale(2,2);c.drawImage(full,R-x,R-y,1500,900);
+ c.globalCompositeOperation='destination-in';const g=c.createRadialGradient(R,R,0,R,R,R);g.addColorStop(0,'#000');g.addColorStop(.7,'#000');g.addColorStop(.86,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,2*R,2*R);
+ const out={s,k:1.5};rosePatches.set(key,out);return out;
 }
+function roseSteps(n){const l=new Uint8Array(ROSE_LIST.length);for(let i=0;i<n;i++){const j=ROSE_EVENTS[i];l[j]=Math.min(3,l[j]?l[j]+1:j<31?2:1)}return l}
 function rosePaint(canvas,n,specials,arriving=-1,progress=1){
- const c=canvas.getContext('2d'),bg=realImage('photos/rose-prince-stage1-empty-bushes-5x3.webp'),atlas=realImage(ROSE_ROOT+'blooms.webp');n=Math.max(0,Math.min(Math.floor(n),365));
- c.setTransform(canvas.width/1500,0,0,canvas.height/900,0,0);c.clearRect(0,0,1500,900);
+ const c=canvas.getContext('2d'),bg=realImage('photos/rose-prince-stage1-empty-bushes-5x3.webp'),full=realImage(ROSE_FULL);n=Math.max(0,Math.min(Math.floor(n),365));
+ c.setTransform(canvas.width/1500,0,0,canvas.height/900,0,0);c.clearRect(0,0,1500,900);c.imageSmoothingQuality='high';
  if(bg)c.drawImage(bg,0,0,1500,900);else{c.fillStyle='#1d2b24';c.fillRect(0,0,1500,900)}
- if(!atlas)return;
- for(let i=n-1;i>=0;i--)if(i!==arriving)roseBloom(c,atlas,i,specials?.has(i));
- if(arriving>=0&&arriving<n){
-  const [x,y,size]=ROSE_BLOOMS[arriving],light=Math.sin(Math.PI*Math.min(1,progress)),r=size*2.3,g=c.createRadialGradient(x,y,0,x,y,r);
-  g.addColorStop(0,'rgba(255,226,150,'+.85*light+')');g.addColorStop(1,'rgba(255,226,150,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
-  roseBloom(c,atlas,arriving,specials?.has(arriving),progress*(1+.28*light));
- }
+ if(!full||!n)return;
+ const now=roseSteps(n),last=arriving===n-1?roseSteps(n-1):now,fresh=ROSE_EVENTS[arriving],wave=Math.sin(Math.PI*Math.min(1,progress));
+ now.forEach((v,j)=>{if(!v)return;
+  const [x,y,r,sx,sy,sr]=ROSE_LIST[j],p=rosePatch(full,sx,sy,sr);let size=ROSE_SIZES[v];if(j===fresh)size=ROSE_SIZES[last[j]]+(size-ROSE_SIZES[last[j]])*progress+.3*wave;
+  if(size<.04)return;const w=r*p.k*2*size;c.save();c.globalAlpha=Math.min(1,size*3);c.translate(x,y);if(j%2&&(x!==sx||y!==sy))c.scale(-1,1);c.drawImage(p.s,-w/2,-w/2,w,w);c.restore();
+ });
+ if(specials)for(const i of specials)if(i<n){const [x,y,r]=ROSE_LIST[ROSE_EVENTS[i]];premiumSpark(c,x+r*.5,y-r*.5,5,.6,'#ffe9b4')}
 }
 function rdPaint(canvas,id,n,specials,arriving=-1,progress=1){if(id==='roseGarden')return rosePaint(canvas,n,specials,arriving,progress);if(id==='snowGlobe')return snowPaint(canvas,n,specials,arriving,progress,arriving>=0?progress:0);return lightPaint(canvas,id,n,specials,arriving,progress)}
 function animateRdWorld(){
@@ -36,7 +36,7 @@ function rdWorldClick(e){
  const id=theme().id;if(!RD_WORLD_IDS.has(id)||!records.length)return;
  if(id==='roseGarden'){
   const r=$('scene').getBoundingClientRect(),k=1500/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,list=[...records].sort((a,b)=>a.date.localeCompare(b.date));let best=-1,near=1;
-  for(let i=0;i<list.length&&i<365;i++){const [px,py,size]=ROSE_BLOOMS[i],d=Math.hypot(px-x,py-y)/Math.max(size*.6,20*k);if(d<near){near=d;best=i}}
+  for(let i=0;i<list.length&&i<365;i++){const [px,py,size]=ROSE_LIST[ROSE_EVENTS[i]],d=Math.hypot(px-x,py-y)/Math.max(size*1.1,20*k);if(d<=near){near=d;best=i}}
   if(best>=0)openMemory(list[best]);return
  }
  if(id==='eveningTown'){const list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),hit=lightHit(id,e,list.length);if(hit>=0)openMemory(list[hit]);return}

@@ -95,7 +95,7 @@ function renderMoonSea(canvas,n,preview,design,specials,days,lightProgress=n){
     const finish=Math.max(0,(lightProgress-318)/47);
     if(finish){c.save();c.globalAlpha=finish*finish;c.drawImage(layers.full,0,0);c.restore()}
   }
-  for(let i=0;i<n;i++)if(lightProgress>i)seaGlint(c,seaPoint(i),specials?.has(i),Math.min(1,lightProgress-i)*(specials?.has(i)?.95:.8))
+  for(let i=0;i<n;i++)if(lightProgress>i)seaGlint(c,seaPoint(i),specials?.has(i),Math.min(1,lightProgress-i)*(specials?.has(i)?.8:(n>=365?0:.6*Math.max(.42,1-n/110))))
 }
 function animateMoonSea(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||activePage!=='home')return;

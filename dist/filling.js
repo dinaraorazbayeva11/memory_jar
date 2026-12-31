@@ -1,25 +1,17 @@
 "use strict";
-/* The jar with a bow, the jewel chest and the ocean are filled one object at a
-   time: 365 memories are 365 paper hearts, gems or fish, each with a permanent place.
+/* The jar with a bow is filled with 365 paper hearts. The jewel chest and the ocean
+   are always the real photographs; between two of them each memory uncovers one more
+   gem or fish of the next photograph.
    Coordinates are 900x540, the same as the photographs of the empty scenes. */
 const FILL_WORLDS=new Set(['jarbow','jewels','ocean']);
 const fillRng=seed=>{let s=seed;return()=>(s=s*48271%2147483647)/2147483647};
 const fillClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const FILL_GEMS='photos/jewels-oblique-sheet.png',FILL_FISH='photos/ocean-fish-atlas.png';
-const FILL_PHOTO={jarbow:'photos/jarbow-photo-early.webp',jewels:'photos/jewels-stages-early.webp',ocean:'photos/ocean-reef-5x3-empty.webp'};
+const FILL_PHOTO={jarbow:'photos/jarbow-photo-early.webp'};
 
-const FILL_JARBOW=(()=>{const r=fillRng(41027),per=11,pts=[];let last=-1;
- // The share of a new heart that stays in sight among the hearts already there.
- const seen=(x,y,w,z)=>{const over=pts.filter(p=>p.z>z&&Math.hypot(p.x-x,p.y-y)<(p.w+w)*.45);let free=0;for(let k=0;k<48;k++){const a=k*2.4,q=Math.sqrt((k+.5)/48)*w*.44,X=x+Math.cos(a)*q,Y=y+Math.sin(a)*q*.9;if(!over.some(p=>Math.hypot(p.x-X,(p.y-Y)*1.1)<p.w*.43))free++}return free/48};
- for(let i=0;i<365;i++){
-  const layer=Math.floor(i/per),k=(i%per*4+5)%per,u=(k+.5)/per*2-1,half=layer<2?90:layer>30?92:108,w=(i<6?84:64)+r()*14;let kind=Math.floor(r()*7);if(kind===last)kind=(kind+3)%7;last=kind;
-  let y=(i?424:420)-layer*7.35-(k%2?8:-2)+(r()-.5)*9-(layer<3?u*u*10:0)-(layer>28?(1-u*u)*(layer-28)*2:0);
-  let x=i?452+u*half+(r()-.5)*12:452,z=-i*.09,top=seen(x,y,w,z);
-  for(let t=0;t<18&&top<.16;t++){const at=452+(r()*2-1)*half,free=seen(at,y,w,z);if(free>top){top=free;x=at}}
-  // Some lie lower, right at the glass, and leave the top of the pile open.
-  if(top<.13||i>14&&r()<.2){z=70+i*.01;y=Math.min(424,y+20+r()*16)}
-  pts.push({x,y,w,a:(r()-.5)*1.5,flip:r()<.5?1:0,z,kind:i?kind:2,note:r()<.3?1:0});
- }return pts})();
+const FILL_JARBOW=(()=>{const r=fillRng(41027),per=11;let last=-1;return Array.from({length:365},(_,i)=>{
+ const layer=Math.floor(i/per),k=(i%per*4+5)%per,u=(k+.5)/per*2-1,half=layer<2?90:layer>30?92:108,w=(i<6?84:64)+r()*14;let kind=Math.floor(r()*7);if(kind===last)kind=(kind+3)%7;last=kind;
+ return{x:i?452+u*half+(r()-.5)*12:452,y:(i?424:420)-layer*7.35-(k%2?8:-2)+(r()-.5)*9-(layer<3?u*u*10:0)-(layer>28?(1-u*u)*(layer-28)*2:0),w,a:(r()-.5)*1.5,flip:r()<.5?1:0,z:-layer+r()*9+(r()<.17?60:0),kind:i?kind:2,note:r()<.3?1:0}
+})})();
 // Matte paper: blush, pink, rose, coral, red, crimson and burgundy.
 const HEART_PAPER=[['#f8cdcb','#eeb2b3'],['#f3a9ad','#e58d95'],['#ea7f86','#d9626d'],['#ef8f82','#dd6f66'],['#d4404c','#b92b3a'],['#b3202f','#921524'],['#7a1f33','#5c1324']];
 function fillHeart(kind,note,special){
@@ -36,103 +28,108 @@ function fillHeart(kind,note,special){
  const out={s,k:s.width/W,ratio:s.height/s.width};fillSprites.set(key,out);return out;
 }
 
-const FILL_JEWELS=(()=>{const r=fillRng(88013),A=[252,262],B=[590,231],C=[700,289],Q=[348,325],layers=[];
- return Array.from({length:365},(_,i)=>{
-  const layer=Math.floor(i/52),l=layers[layer]||(layers[layer]=[]),span=1-layer*.05;let best=[.47,.55],top=-1;
-  if(i)for(let k=0;k<40;k++){const u=.5+(r()-.5)*(i<10?.8:1)*span,v=.5+(r()-.5)*(i<10?.7:1)*span,near=l.length?Math.min(...l.map(p=>((p[0]-u)*2.6)**2+(p[1]-v)**2)):1;if(near>top){top=near;best=[u,v]}}
-  l.push(best);const [u,v]=best,mid=Math.max(0,1-Math.abs(u-.5)*1.7)*(1-Math.abs(v-.5)*.6);
-  const x=A[0]+(B[0]-A[0])*u+(Q[0]-A[0])*v+(C[0]-Q[0]-B[0]+A[0])*u*v,y=A[1]+(B[1]-A[1])*u+(Q[1]-A[1])*v+(C[1]-Q[1]-B[1]+A[1])*u*v;
-  return{x,y:y-4-layer*(4.5+9.5*mid),w:(i===0?66:i<8?54:i<30?45:33+r()*13)*(.86+v*.25),a:(r()-.5)*1.1,kind:i<14?[7,3,4,2,9,5,1,10,8,3,7,4,2,9][i]:Math.floor(r()*12),z:layer*10+v*9}
- })})();
-
-const FILL_OCEAN=(()=>{const r=fillRng(60417),pts=[];
- // First come the fish next to us, then small groups, then distant shoals.
- const shoals=Array.from({length:14},(_,g)=>({x:110+(g*283)%690,y:74+(g*97)%250,rx:110+r()*70,ry:38+r()*26,dir:110+(g*283)%690>450?1:-1,kind:[1,5,4,1,0,3,5,3,2,0,5,4,1,5][g],slope:(r()-.5)*.3}));
- for(let i=0;i<365;i++){
-  const near=i<9,mid=i<60,w=near?[124,108,98,92,86,82,78,74,72][i]:mid?40+r()*18:22+r()*13,g=shoals[i%14];let best=null,top=-1e9;
-  for(let k=0;k<(near||mid?120:40);k++){let x,y;
-   if(near){x=215+r()*470;y=95+r()*270}else if(mid){x=135+r()*630;y=60+r()*350}else{const a=r()*Math.PI*2,q=Math.sqrt(r());x=g.x+Math.cos(a)*g.rx*q;y=g.y+Math.sin(a)*g.ry*q+Math.cos(a)*g.rx*q*g.slope;if(k>25||x<105||x>795||y<42||y>400){x=105+r()*690;y=45+r()*340}}
-   let gap=200;for(const p of pts)gap=Math.min(gap,Math.hypot(p.x-x,(p.y-y)*1.4)-(p.w+w)*(near?.62:mid?.5:p.w>38?.62:.34));
-   if(!near&&!mid)gap+=k>25?-7:r()*2;if(gap>top){top=gap;best=[x,y]}}
-  if(!i)best=[440,262];
-  pts.push({x:fillClamp(best[0],100,800),y:fillClamp(best[1],40,415),w,a:(r()-.5)*.16,kind:near?[2,1,0,3,5,4,2,0,1][i]:mid?Math.floor(r()*6):g.kind,dir:near||mid?(best[0]>590?1:best[0]<310?-1:r()<.5?-1:1):g.dir,far:near?0:mid?1:2,phase:r()*6.28,z:w})
- }return pts})();
-const FILL_POINTS={jarbow:FILL_JARBOW,jewels:FILL_JEWELS,ocean:FILL_OCEAN};
+const FILL_POINTS={jarbow:FILL_JARBOW};
 const FILL_ORDER=Object.fromEntries(Object.entries(FILL_POINTS).map(([id,p])=>[id,p.map((_,i)=>i).sort((a,b)=>p[a].z-p[b].z||p[a].y-p[b].y)]));
-const FILL_FISH_RECTS=[[37,109,448,313],[526,135,482,278],[1039,95,470,353],[36,635,469,265],[528,641,488,258],[1035,628,487,271]];
-const FILL_GEM_RECTS=[[29,73,299,248],[384,86,302,241],[742,82,316,257],[1115,73,293,264],[35,404,266,261],[368,405,305,239],[737,416,306,246],[1100,409,320,265],[26,754,282,263],[375,775,308,242],[748,751,281,270],[1098,758,315,249]];
-
-// Objects are prepared once with their shadow and with the light of the photograph.
 const fillSprites=new Map();
-function fillSprite(key,src,rect,width,paint){
- if(fillSprites.has(key))return fillSprites.get(key);
- const im=realImage(src);if(!im)return null;
- const [x,y,w,h]=rect||[0,0,im.naturalWidth,im.naturalHeight],H=Math.round(width*h/w),pad=Math.round(width*.12),s=document.createElement('canvas'),t=document.createElement('canvas');
- t.width=width;t.height=H;const c=t.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(im,x,y,w,h,0,0,width,H);c.globalCompositeOperation='source-atop';paint?.(c,width,H);
- s.width=width+pad*2;s.height=H+pad*2;const o=s.getContext('2d');if(!key.startsWith('fish')){o.shadowColor='rgba(38,16,6,.72)';o.shadowBlur=width*.07;o.shadowOffsetY=width*.035}
- o.drawImage(t,pad,pad);const out={s,k:s.width/width,ratio:s.height/s.width};fillSprites.set(key,out);return out;
-}
-function fillItemSprite(id,i,special){
- const p=FILL_POINTS[id][i];
- if(id==='jarbow')return fillHeart(p.kind,p.note,special);
- if(id==='jewels'){const k=special?[4,10][i%2]:p.kind;return fillSprite('gem'+k,FILL_GEMS,FILL_GEM_RECTS[k],150,(c,w,h)=>{c.globalCompositeOperation='color-dodge';c.fillStyle='rgb(96,96,96)';c.fillRect(0,0,w,h);c.globalCompositeOperation='source-atop';const g=c.createRadialGradient(w*.4,h*.32,0,w*.4,h*.32,w*.5);g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h)})}
- const k=special?5:p.kind,far=special?0:p.far;
- return fillSprite('fish'+k+far,FILL_FISH,FILL_FISH_RECTS[k],far?130:300,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h),a=[.1,.24,.34][far];g.addColorStop(0,'rgba(64,176,206,'+a+')');g.addColorStop(1,'rgba(8,92,130,'+(a+.12)+')');c.fillStyle=g;c.fillRect(0,0,w,h)});
-}
 function fillDraw(c,id,i,special,o={}){
- const p=FILL_POINTS[id][i],sp=fillItemSprite(id,i,special);if(!sp)return;
+ const p=FILL_POINTS[id][i],sp=fillHeart(p.kind,p.note,special);
  const size=(o.scale??1)*(special?1.22:1)*p.w*sp.k,x=o.x??p.x,y=o.y??p.y;let sx=1,a=p.a+(o.turn||0);
  if(id==='jarbow'&&p.flip&&!p.note)sx=-1;
- if(id==='ocean'){sx=-p.dir;if(o.time!=null)a+=Math.sin(o.time*1.1+p.phase)*.05}
  c.save();c.globalAlpha=o.alpha??1;c.translate(x,y);
  if(special){const R=p.w*1.05,g=c.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'rgba(255,220,130,.7)');g.addColorStop(1,'rgba(255,220,130,0)');c.fillStyle=g;c.fillRect(-R,-R,2*R,2*R)}
  // The photographs are shown a little taller than 900x540.
  c.scale(1,.9);c.rotate(a);c.scale(sx*(o.squash??1),1);
  c.drawImage(sp.s,-size/2,-size*sp.ratio/2,size,size*sp.ratio);c.restore();
 }
-function fillClip(c,id){
- c.beginPath();
- if(id==='jarbow'){c.moveTo(326,134);c.lineTo(560,130);c.quadraticCurveTo(600,150,605,205);c.lineTo(604,420);c.quadraticCurveTo(600,454,556,457);c.lineTo(346,457);c.quadraticCurveTo(302,452,299,420);c.lineTo(300,200);c.quadraticCurveTo(303,150,326,134)}
- else if(id==='jewels'){c.moveTo(205,0);c.lineTo(760,0);c.lineTo(733,290);c.lineTo(337,342);c.lineTo(224,250)}
- else c.rect(0,0,900,540);
- c.closePath();c.clip();
+function fillClip(c){
+ c.beginPath();c.moveTo(326,134);c.lineTo(560,130);c.quadraticCurveTo(600,150,605,205);c.lineTo(604,420);c.quadraticCurveTo(600,454,556,457);c.lineTo(346,457);c.quadraticCurveTo(302,452,299,420);c.lineTo(300,200);c.quadraticCurveTo(303,150,326,134);c.closePath();c.clip();
 }
 function fillEmpty(c,id){
- const im=realImage(FILL_PHOTO[id]);
- if(!im){c.fillStyle=id==='ocean'?'#086880':id==='jewels'?'#38241d':'#d4c2aa';c.fillRect(0,0,900,540);return false}
- if(id==='ocean')c.drawImage(im,0,0,900,540);else c.drawImage(im,2,2,im.naturalWidth/2-4,im.naturalHeight/2-4,0,0,900,540);
- return true;
+ const im=realImage(FILL_PHOTO[id]);if(!im){c.fillStyle='#d4c2aa';c.fillRect(0,0,900,540);return}
+ c.drawImage(im,2,2,im.naturalWidth/2-4,im.naturalHeight/2-4,0,0,900,540);
 }
 function fillPaint(canvas,id,n,specials=null,skip=-1,time=null){
  const c=canvas.getContext('2d');n=fillClamp(Math.floor(n)||0,0,365);
- c.setTransform(canvas.width/900,0,0,canvas.height/540,0,0);c.clearRect(0,0,900,540);c.imageSmoothingQuality='high';fillEmpty(c,id);
- c.save();fillClip(c,id);
- for(const i of FILL_ORDER[id]){if(i>=n||i===skip)continue;
-  if(id==='ocean'&&time!=null){const p=FILL_OCEAN[i],k=p.far===2?.55:1;fillDraw(c,id,i,specials?.has(i),{time,x:p.x+Math.sin(time*.35+p.phase)*13*k*p.dir,y:p.y+Math.sin(time*.62+p.phase*1.7)*5*k,squash:1+Math.sin(time*4.6+p.phase)*.035})}
-  else fillDraw(c,id,i,specials?.has(i))}
+ c.setTransform(canvas.width/900,0,0,canvas.height/540,0,0);c.clearRect(0,0,900,540);c.imageSmoothingQuality='high';
+ if(id!=='jarbow'){stepPaint(c,id,n);if(specials)for(const i of specials)if(i<n)stepShine(c,id,i,.5);if(id==='ocean'&&time!==null)photoWorldWarmth(c,id,.015+.022*(.5+.5*Math.sin(time*.7)),time);return}
+ fillEmpty(c,id);c.save();fillClip(c);
+ for(const i of FILL_ORDER[id])if(i<n&&i!==skip&&i!==n-1)fillDraw(c,id,i,specials?.has(i));
+ // The newest heart always lies on top; the next one lets it settle into the pile.
+ if(n&&n-1!==skip)fillDraw(c,id,n-1,specials?.has(n-1));
  c.restore();
- if(id==='jarbow'&&n){c.save();fillClip(c,id);c.globalCompositeOperation='soft-light';c.globalAlpha=.5;fillEmpty(c,id);c.restore()}
+ if(n){c.save();fillClip(c);c.globalCompositeOperation='soft-light';c.globalAlpha=.5;fillEmpty(c,id);c.restore()}
 }
-function fillWarm(){for(const s of [FILL_GEMS,FILL_FISH])realImage(s)}
+function fillWarm(){}
+
+/* Photographs of the chest and the reef, uncovered piece by piece. */
+// Up to JEWEL_LOOSE every gem lies on the velvet by itself; later they form a pile.
+const JEWEL_LOOSE=31,JEWEL_STEPS=[...jewelStages.filter(s=>s[0]<=9),[JEWEL_LOOSE,'middle',1],...jewelStages.filter(s=>s[0]>40)];
+const stepList=id=>id==='jewels'?JEWEL_STEPS:oceanPhotoStages;
+function stepAt(id,n){const l=stepList(id);let i=0;while(i<l.length-1&&l[i+1][0]<=n)i++;return i}
+function stepPhoto(c,id,i){
+ const [,sheet,cell]=stepList(id)[i],im=realImage((id==='jewels'?jewelStageSheets:photoWorldSources.ocean)[sheet]);if(!im)return false;
+ if(sheet==='empty')c.drawImage(im,0,0,900,540);else{const w=im.naturalWidth/2,h=im.naturalHeight/2,p=id==='ocean'?2:0;c.drawImage(im,cell%2*w+p,Math.floor(cell/2)*h+p,w-2*p,h-2*p,0,0,900,540)}
+ return true;
+}
+const stepLabels=new Map(),stepLayers=new Map();
+function stepLabel(id,end){
+ const key=id+'-'+end;if(stepLabels.has(key))return stepLabels.get(key);
+ const im=realImage('photos/steps/'+key+'.png');if(!im)return null;
+ const s=document.createElement('canvas');s.width=900;s.height=540;const c=s.getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0);
+ const d=c.getImageData(0,0,900,540).data,l=new Uint8Array(486000);for(let i=0;i<l.length;i++)l[i]=d[i*4];stepLabels.set(key,l);return l;
+}
+// The pieces from..to of the next photograph, with soft edges.
+function stepLayer(id,next,from,to){
+ const key=id+next+':'+from+':'+to;if(stepLayers.has(key))return stepLayers.get(key);
+ const labels=stepLabel(id,stepList(id)[next][0]);if(!labels)return null;
+ const m=document.createElement('canvas'),o=document.createElement('canvas');for(const x of [m,o]){x.width=900;x.height=540}
+ const mc=m.getContext('2d'),im=mc.createImageData(900,540),on=i=>labels[i]>=from&&labels[i]<=to?1:0;
+ for(let y=1;y<539;y++)for(let x=1;x<899;x++){const i=y*900+x,v=on(i)*4+(on(i-1)+on(i+1)+on(i-900)+on(i+900))*2+on(i-901)+on(i-899)+on(i+899)+on(i+901);if(v)im.data[i*4+3]=Math.min(255,v*16+15)}
+ mc.putImageData(im,0,0);const c=o.getContext('2d');if(!stepPhoto(c,id,next))return null;
+ c.globalCompositeOperation='destination-in';c.drawImage(m,0,0);
+ if(stepLayers.size>7)stepLayers.delete(stepLayers.keys().next().value);stepLayers.set(key,o);return o;
+}
+// Which photograph lies below, and how many pieces of the next one are uncovered.
+function stepPlace(id,n){const l=stepList(id),i=stepAt(id,n),loose=id==='jewels'&&l[i][0]===9&&n>9;return{i,below:loose?0:i,part:loose?n:n-l[i][0]}}
+function stepPaint(c,id,n){
+ const {i,below,part}=stepPlace(id,n);
+ if(!stepPhoto(c,id,below)){const im=realImage(id==='ocean'?oceanEmptySrc:REAL_WORLDS.jewels);if(im)c.drawImage(im,0,0,900,540);else{c.fillStyle=id==='ocean'?'#086880':'#38241d';c.fillRect(0,0,900,540)}return}
+ if(part){const o=stepLayer(id,i+1,1,part);if(o)c.drawImage(o,0,0);else stepPhoto(c,id,i)}
+}
+function stepShine(c,id,i,light){const [x,y]=STEP_SPOTS[id][i];premiumSpark(c,x,y,id==='ocean'?3:4.5,light,'#ffe9b4')}
+function animateSteps(id,n,i,sp){
+ const canvas=$('scene'),c=canvas.getContext('2d'),before=document.createElement('canvas'),after=document.createElement('canvas'),start=performance.now(),l=stepList(id),{i:at}=stepPlace(id,n-1),label=at<9&&id==='jewels'?0:id==='jewels'&&at===9?n:n-l[at][0],own=label&&l[at+1]?.[0]-l[at][0]>1?stepLayer(id,at+1,label,label):null,[x,y]=STEP_SPOTS[id][n-1];
+ for(const [b,k] of [[before,n-1],[after,n]]){b.width=canvas.width;b.height=canvas.height;fillPaint(b,id,k,sp)}
+ function frame(now){
+  if(theme().id!==id||activePage!=='home'){animFrame=0;return}
+  const ms=now-start,t=Math.min(1,ms/SPARK_DELAY[id]),show=fillClamp((ms-SPARK_DELAY[id]*(own?.86:.35))/600,0,1);
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(before,0,0);
+  if(show){c.globalAlpha=premiumEase(show);c.drawImage(after,0,0);c.globalAlpha=1}
+  if(own&&show<1){ // the very gem or fish of the photograph travels to its place
+   c.setTransform(canvas.width/900,0,0,canvas.height/540,0,0);c.save();c.globalAlpha=Math.min(1,t*4)*(1-show);
+   const e=id==='ocean'?1-Math.pow(1-t,2.6):t*t,big=1+.9*(1-e);c.translate(x+(id==='ocean'?(x>450?230:-230)*(1-e):0),y+(id==='ocean'?Math.sin(t*6)*10*(1-e):-(y+20)*(1-e)));c.scale(big,big);c.translate(-x,-y);c.drawImage(own,0,0);c.restore();
+  }
+  if(ms<SPARK_DELAY[id]+650)animFrame=requestAnimationFrame(frame);else{animFrame=0;drawWorld()}
+ }
+ animFrame=requestAnimationFrame(frame);
+}
 
 function animateFill(){
  const id=theme().id;if(activePage!=='home'||matchMedia('(prefers-reduced-motion: reduce)').matches)return drawWorld();
  const list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),i=list.findIndex(r=>r.date===selected);if(i<0||i>364)return;
  oceanStopIdle();premiumStopIdle();cancelAnimationFrame(animFrame);
- const canvas=$('scene'),c=canvas.getContext('2d'),sp=specialIndices(list),special=sp.has(i),p=FILL_POINTS[id][i],still=document.createElement('canvas'),start=performance.now(),length=SPARK_DELAY[id]+500;
+ const sp=specialIndices(list);if(id!=='jarbow')return i===list.length-1?animateSteps(id,list.length,i,sp):drawWorld();
+ const canvas=$('scene'),c=canvas.getContext('2d'),special=sp.has(i),p=FILL_POINTS[id][i],still=document.createElement('canvas'),start=performance.now(),length=SPARK_DELAY[id]+500;
  still.width=canvas.width;still.height=canvas.height;fillPaint(still,id,list.length,sp,i);
  function frame(now){
   if(theme().id!==id||activePage!=='home'){animFrame=0;return}
   const ms=now-start,t=Math.min(1,ms/SPARK_DELAY[id]),rest=fillClamp((ms-SPARK_DELAY[id])/500,0,1),hop=Math.sin(Math.PI*rest)*(1-rest);
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(still,0,0);c.setTransform(canvas.width/900,0,0,canvas.height/540,0,0);
-  if(id==='ocean'){
-   const e=1-Math.pow(1-t,2.4),from=p.dir>0?-130:1030,big=1+(Math.max(1.35,74/p.w)-1)*(1-Math.pow(e,3));
-   fillDraw(c,id,i,special,{x:from+(p.x-from)*e,y:p.y+Math.sin(e*Math.PI*2)*26*(1-e),scale:big,turn:Math.sin(t*20)*.05*(1-t),squash:1+Math.sin(ms*.018)*.06*(1-t*.6)});
-  }else{
-   const e=t*t,from=-40,big=1+(Math.max(1.3,72/p.w)-1)*(1-e),x=(id==='jewels'?470:450)+(p.x-(id==='jewels'?470:450))*e,y=from+(p.y-from)*e-hop*16;
-   fillDraw(c,id,i,special,{x:x+Math.sin(t*Math.PI)*9,y,scale:big,turn:(1-e)*(id==='jewels'?2.6:1.1)});
+  {
+   const e=t*t,from=-40,big=1+(Math.max(1.3,72/p.w)-1)*(1-e),x=450+(p.x-450)*e,y=from+(p.y-from)*e-hop*16;
+   fillDraw(c,id,i,special,{x:x+Math.sin(t*Math.PI)*9,y,scale:big,turn:(1-e)*1.1});
    // The heart slips behind the ribbon, which is tied outside the glass.
-   if(id==='jarbow'&&y<175){c.save();c.beginPath();c.moveTo(255,84);c.lineTo(340,56);c.lineTo(650,56);c.lineTo(655,136);c.lineTo(560,128);c.lineTo(500,108);c.lineTo(400,108);c.lineTo(280,136);c.closePath();c.clip();fillEmpty(c,id);c.restore()}
+   if(y<175){c.save();c.beginPath();c.moveTo(255,84);c.lineTo(340,56);c.lineTo(650,56);c.lineTo(655,136);c.lineTo(560,128);c.lineTo(500,108);c.lineTo(400,108);c.lineTo(280,136);c.closePath();c.clip();fillEmpty(c,id);c.restore()}
   }
   if(ms<length)animFrame=requestAnimationFrame(frame);else{animFrame=0;drawWorld()}
  }
@@ -140,6 +137,7 @@ function animateFill(){
 }
 function fillClick(e){
  const id=theme().id;if(!FILL_WORLDS.has(id)||!records.length)return;
+ if(id!=='jarbow'){showPage('memories');return}
  const [x,y]=scenePoint(e),list=[...records].sort((a,b)=>a.date.localeCompare(b.date));let hit=-1,near=1.05;
  for(const i of FILL_ORDER[id]){if(i>=list.length)continue;const p=FILL_POINTS[id][i],d=Math.hypot(x*900-p.x,(y*540-p.y)*1.4)/Math.max(17,p.w*.52);if(d<1||d<near){near=Math.min(near,Math.max(1,d));hit=i}}
  if(hit>=0)openMemory(list[hit]);
@@ -152,9 +150,10 @@ function sceneCover(){const s=$('scene'),r=s.getBoundingClientRect(),k=Math.max(
 function scenePoint(e){const v=sceneCover();return[(e.clientX-v.r.left-v.dx)/v.w,(e.clientY-v.r.top-v.dy)/v.h]}
 function arrivalSpots(id,i,n,list){
  const zoomed=([z,cx,cy],x,y,w,h)=>[[.5+(x-cx)*z/w,.5+(y-cy)*z/h]];
- if(FILL_WORLDS.has(id)){const p=FILL_POINTS[id][i];return[[p.x/900,p.y/540]]}
- if(id==='jar')return[[jarSlots[i].x/1500,jarSlots[i].y/900]];
- if(id==='roseGarden')return[[ROSE_BLOOMS[i][0]/1500,ROSE_BLOOMS[i][1]/900]];
+ if(STEP_SPOTS[id]){const p=STEP_SPOTS[id][i];return[[p[0]/900,p[1]/540]]}
+ if(id==='jarbow'){const p=FILL_JARBOW[i];return[[p.x/900,p.y/540]]}
+ if(id==='jar')return zoomed([JAR_ZOOM,450,JAR_MID],jarSlots[i].x*.6,jarSlots[i].y*.6,900,540);
+ if(id==='roseGarden'){const p=ROSE_LIST[ROSE_EVENTS[i]];return[[p[0]/1500,p[1]/900]]};
  if(id==='eveningTown'||id==='garland')return zoomed(lightView(id,n),...lightCenter(id,i),1500,900);
  if(id==='books'){const b=libraryBooks[i];return zoomed(libraryView(n),b.x+b.w/2,b.bottom-b.h/2,900,540)}
  if(id==='stars'){const p=realStarPoints[fillClamp(memoryDays(list)[i]-1,0,364)];return[[p[0]/900,p[1]/540]]}

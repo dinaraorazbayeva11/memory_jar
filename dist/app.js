@@ -5,7 +5,7 @@ const THEMES=[
 {id:'jarbow',title:'Моя баночка с бантиком',desc:'Розовая лента и сердечки с хорошими моментами',item:'сердечки'},
 {id:'sea',title:'Моя лунная дорожка',desc:'Серебристый отблеск за каждое мгновение',item:'отблески'},
 {id:'garden',title:'Мой цветущий сад',desc:'Цветок за цветком',item:'цветы'},
-{id:'roseGarden',title:'Мой сад роз',desc:'Каждое мгновение распускается новой розой',item:'розы'},
+{id:'roseGarden',title:'Мой сад роз',desc:'Каждое мгновение помогает саду расцвести',item:'розы'},
 {id:'eveningTown',title:'Свет в окнах домов',desc:'Каждое мгновение зажигает новое окно',item:'окна'},
 {id:'snowGlobe',title:'Мой снежный шар',desc:'Снежинка за мгновение',item:'снежинки'},
 {id:'stars',title:'Моё звёздное небо',desc:'Звёзды, зажжённые тобой',item:'звёзды'},
@@ -47,7 +47,7 @@ jar:'В этой банке весь год копятся твои хороши
 jarbow:'Каждое мгновение падает в банку бумажным сердечком. К концу года их будет 365. Нажми на сердечко, чтобы вспомнить.',
 sea:'Каждое воспоминание — новый отблеск луны на воде. Постепенно они складываются в лунную дорожку.',
 garden:'С каждым сохранённым мгновением в твоём саду распускаются цветы.',
-roseGarden:'Каждое мгновение распускается в саду новой розой. К концу года их будет 365. Нажми на розу, чтобы вспомнить.',
+roseGarden:'С каждым мгновением в саду распускается новая роза или пышнее раскрывается одна из прежних. Нажми на розу, чтобы вспомнить.',
 eveningTown:'С каждым сохранённым мгновением загорается ещё одно окно вечернего города.',
 snowGlobe:'Каждое мгновение добавляет снежинку. Особенный день — золотистую искру.',
 stars:'Каждое воспоминание зажигает новую звезду на твоём небе.',
@@ -176,7 +176,7 @@ const VALID_HEX=/^#[0-9a-f]{6}$/i;
 function safeHex(v,f){return VALID_HEX.test(v||'')?v:f}
 function mixHex(a,b,t){const av=parseInt(a.slice(1),16),bv=parseInt(b.slice(1),16);return '#'+[16,8,0].map(shift=>Math.round(((av>>shift)&255)*(1-t)+((bv>>shift)&255)*t).toString(16).padStart(2,'0')).join('')}
 const bgCache=new Map();
-function getBg(data){if(!data)return null;if(!bgCache.has(data)){const img=new Image();img.onload=()=>{drawWorld();if($('worldDialog').open)renderDesignPreview();if($('growthDialog').open)growthRender($('growthRange').value)};img.onerror=()=>{bgCache.delete(data)};img.src=data;bgCache.set(data,img)}const img=bgCache.get(data);return img?.complete&&img.naturalWidth?img:null}
+function getBg(data){if(!data)return null;if(!bgCache.has(data)){const img=new Image();img.onload=()=>{drawWorld();if($('worldDialog').open)renderDesignPreview();if($('growthDialog')?.open)growthRender($('growthRange').value)};img.onerror=()=>{bgCache.delete(data)};img.src=data;bgCache.set(data,img)}const img=bgCache.get(data);return img?.complete&&img.naturalWidth?img:null}
 function specialIndices(list=records){return new Set([...list].sort((a,b)=>a.date.localeCompare(b.date)).flatMap((r,i)=>r.special?[i]:[]))}
 function difficultIndices(list=records){return new Set([...list].sort((a,b)=>a.date.localeCompare(b.date)).flatMap((r,i)=>r.kind==='hope'||r.kind==='difficult'?[i]:[]))}
 function memoryDays(list=records){return [...list].sort((a,b)=>a.date.localeCompare(b.date)).map(r=>Math.round((Date.parse(r.date)-Date.UTC(2027,0,1))/86400000)+1)}

@@ -72,10 +72,12 @@ function jarDrawScroll(c,sprite,x,y,a){
  c.save();c.translate(x,y);c.rotate(a);c.shadowColor='rgba(52,33,14,.5)';c.shadowBlur=5;c.shadowOffsetY=2;
  c.drawImage(sprite,-60,-30,120,60);c.restore()
 }
+const JAR_ZOOM=1.2,JAR_MID=312;
+function jarCloser(c){c.translate(450,270);c.scale(JAR_ZOOM,JAR_ZOOM);c.translate(-450,-JAR_MID)}
 function renderJarScene(c,n){
  n=Math.max(0,Math.min(365,Math.floor(n)||0));
  const empty=realImage(photoWorldSources.jar.empty),full=realImage(photoWorldSources.jar.full);
- c.save();c.scale(.6,.6);
+ c.save();jarCloser(c);c.scale(.6,.6);
  const base=n===365&&full?full:empty;
  if(base)c.drawImage(base,0,0,1500,900);else{c.fillStyle='#b9aea2';c.fillRect(0,0,1500,900)}
  if(n&&n<365&&empty&&full){
@@ -140,7 +142,7 @@ function animatePhotoArrival(id,list,idx){
      const width=id==='jar'?72:110,height=width*(roll.naturalHeight||roll.height)/(roll.naturalWidth||roll.width);
      // The bow is in front of the paper during its fall, not behind it.
      const bowOpacity=(id==='jarbow'&&y>36&&y<140)||(id==='jar'&&y>194&&y<234)?0:1;
-     c.save();c.globalAlpha=Math.min(1,t*10)*(1-settle)*bowOpacity*(y<120?1:.92);
+     c.save();if(id==='jar')jarCloser(c);c.globalAlpha=Math.min(1,t*10)*(1-settle)*bowOpacity*(y<120?1:.92);
      c.translate(x,y);c.rotate(id==='jar'?slot.a*fall+(1-fall)*.46:(1-fall)*.46-.12);
      c.drawImage(roll,-width/2,-height/2,width,height);c.restore();
    }

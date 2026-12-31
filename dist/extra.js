@@ -2,7 +2,7 @@
 const EXTRA_IDS=['bucket','crate','puzzle','garage','books','stamps','trail','postcards','calendarstack','beads','custom'];
 let artSpecials=new Set(),artDesign=null,artDays=[];
 const PHOTO_WORLDS={bucket:'bucket.jpg',crate:'crate.jpg'};
-const scenePhotos={};for(const [id,src] of Object.entries(PHOTO_WORLDS)){let im=new Image();im.onload=()=>{if(typeof ready!=='undefined'&&ready){drawWorld();if($('worldDialog').open){renderDesignPreview();refreshWorldChoices()}if($('growthDialog').open)growthRender($('growthRange').value);if($('shareDialog').open)scheduleShare()}};im.src=src;scenePhotos[id]=im}
+const scenePhotos={};for(const [id,src] of Object.entries(PHOTO_WORLDS)){let im=new Image();im.onload=()=>{if(typeof ready!=='undefined'&&ready){drawWorld();if($('worldDialog').open){renderDesignPreview();refreshWorldChoices()}if($('growthDialog')?.open)growthRender($('growthRange').value);if($('shareDialog').open)scheduleShare()}};im.src=src;scenePhotos[id]=im}
 const extraPos=(id,i,n,d)=>{if(STORY_IDS.includes(id))return storyPos(id,i,n);let r=artRand(161+i*3187),s=Math.max(1,n),cols,w,h,row,col;
 if(id==='bucket'||id==='crate'){cols=s>250?26:s>120?19:s>55?14:s>18?9:s>5?5:3;let width=id==='bucket'?312:546, height=id==='bucket'?132:174;w=width/cols;h=Math.min(w*.68,height/Math.ceil(s/cols));row=Math.floor(i/cols);let cnt=Math.min(cols,s-row*cols);return[(id==='bucket'?445:450)+(i%cols-(cnt-1)/2)*w+(r()-.5)*w*.32+(id==='crate'&&row%2?w*.16:0),(id==='bucket'?232:s<6?217:251)-row*h+(r()-.5)*h*.52,w*(.82+r()*.19),Math.min(w*.83,h*1.4)*( .85+r()*.23),(r()-.5)*.6]}
 if(id==='puzzle'){cols=23;w=748/cols;h=370/16;return[76+(i%cols+.5)*w,80+(Math.floor(i/cols)+.5)*h,w,h,0]}

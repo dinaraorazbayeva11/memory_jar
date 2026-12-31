@@ -81,7 +81,6 @@ function renderTulipPlot(canvas,n,preview,specials,arrival,progress){
  }
  if(canvas.id==='scene')floraHit=tulipPlotGrid.slice(0,count).map((p,i)=>({x:p.x,y:p.y,i}));
 }
-const LEAF_SUMMER=['#3f6b1f','#6d9a34','#93b84c'];
 const oakStages=[0,90,180,365];
 function floraOakMask(c,n,stage){
  const start=oakStages[stage],end=oakStages[stage+1],t=floraClamp((n-start)/(end-start),0,1);
@@ -90,7 +89,7 @@ function floraOakMask(c,n,stage){
  // separate spring photograph makes the middle of the year a real airy crown.
  for(let i=start;i<Math.min(end,Math.ceil(n));i++){
  const frac=floraClamp(n-i,0,1),[x,y,,size]=oakTwigPoints[i];
- const radius=(stage===0?(i<30?31:21)+24*t:23+18*t)*(.9+.12*size)*Math.sqrt(frac);
+ const radius=(stage===0?(i<30?31:20)+7*t:17+5*t)*(.9+.12*size)*Math.sqrt(frac);
  if(radius<.5)continue;
  const g=c.createRadialGradient(x,y,Math.max(0,radius*.50),x,y,radius);
  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,.97)');g.addColorStop(1,'rgba(255,255,255,0)');
@@ -127,8 +126,6 @@ function renderFlora(canvas,id,n,preview=false,design=null,specials=null,days=nu
  else if(grow<180){realCover(c,spring);floraOakMask(mask,grow,1);floraComposite(c,rich,floraMask)}
  else{realCover(c,rich);floraOakMask(mask,grow,2);floraComposite(c,full,floraMask)}
  }
- // Every memory is also one leaf of its own, on its own twig.
- if(id==='tree')for(let i=0;i<Math.ceil(grow);i++){const p=oakTwigPoints[i],k=Math.min(1,grow-i);c.save();c.translate(p[0],p[1]);sparkLeaf(c,(i<12?22:i<40?17:12)*k,i*2.39996,1,grow>180?LEAF_SUMMER:undefined);c.restore()}
  if(specials&&!preview)for(const i of specials){if(i<grow)floraGlow(c,id,i)}
  if(arrival>=0&&progress>0&&progress<1)floraGlow(c,id,Math.min(364,Math.floor(n)-1),1+Math.sin(progress*Math.PI)*1.4,true);
  if(canvas.id==='scene')floraHit=Array.from({length:Math.floor(n)},(_,i)=>({...floraLocation(id,i),i}));
