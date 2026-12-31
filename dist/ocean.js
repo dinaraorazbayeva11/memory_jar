@@ -57,7 +57,7 @@ function renderOcean(canvas,n,preview=false,design=null,specials=null,days=null,
  const ctx=canvas.getContext('2d');
  ctx.setTransform(canvas.width/900,0,0,canvas.height/540,0,0);
  ctx.clearRect(0,0,900,540);
- renderPhotoWorldScene(ctx,'ocean',n,time);
+ fillPaint(canvas,'ocean',n,specials,-1,time);
 }
 function oceanStopIdle(){if(oceanIdle)cancelAnimationFrame(oceanIdle);oceanIdle=0}
 function oceanStartIdle(){

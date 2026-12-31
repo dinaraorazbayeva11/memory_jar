@@ -186,16 +186,16 @@ function premiumNightStar(c,x,y,r,i){
   const mid=!bright&&(day%5===0);
   const col=hero?'#f5f7ff':sp?'#ffe8c8':tone===0?'#ffe8c8':tone<5?'#cadeff':'#f2f6ff';
   const alt=Math.max(.38,Math.min(1,1-.55*Math.pow(Math.max(0,y)/380,2.4)));
-  const pr=quiet?.45:hero?1.85:bright?1.25:mid?.82:.52;
-  c.save();c.translate(x,y);c.globalCompositeOperation='screen';
+  const pr=quiet?.95:hero?2.7:bright?2:mid?1.55:1.2;const near=i<45?1.55:1;
+  c.save();c.translate(x,y);c.scale(near,near);c.globalCompositeOperation='screen';
   c.globalAlpha*=alt*(quiet?.55:1);
   // Subtle tight optical halo only for brighter stars.
   if(hero||bright){
     realGlow(c,0,0,pr*(hero?5.2:3.2),col,hero?.52:.30);
     realGlow(c,0,0,pr*1.9,col,hero?.65:.40);
   }else if(mid){
-    realGlow(c,0,0,pr*2.2,col,.22);
-  }
+    realGlow(c,0,0,pr*2.8,col,.3);
+  }else realGlow(c,0,0,pr*2.6,col,.24);
   // Razor-sharp tiny pinpoint core.
   artEllipse(c,0,0,pr*(hero?1.0:bright?.9:.78),pr*(hero?1.0:bright?.9:.78),hero||bright?'#ffffff':'#f6f9ffe6');
   // Hair-thin diffraction rays ONLY on the 6 hero stars.
@@ -343,7 +343,7 @@ function premiumAnimateAddition(){
   premiumStopIdle();cancelAnimationFrame(animFrame);
   const canvas=$('scene'),c=canvas.getContext('2d'),base=document.createElement('canvas');base.width=canvas.width;base.height=canvas.height;
   let target;premiumWithState(list,()=>{const b=base.getContext('2d');b.setTransform(base.width/900,0,0,base.height/540,0,0);renderPremiumScene(b,id,list.length,prefs.design,null,idx);target=artPosition(id,idx,list.length)});
-  const duration=premiumIsJar(id)?1800:id==='stars'?1550:id==='jewels'?1450:1650,start=performance.now();
+  const duration=premiumIsJar(id)?1800:id==='stars'?2200:id==='jewels'?1450:1650,start=performance.now();
   function frame(now){
     if(activePage!=='home'||theme().id!==id){animFrame=0;return}
     const t=Math.min(1,(now-start)/duration);

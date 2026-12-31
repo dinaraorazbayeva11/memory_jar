@@ -121,7 +121,7 @@ function animatePhotoArrival(id,list,idx){
  premiumStopIdle();oceanStopIdle();cancelAnimationFrame(animFrame);
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){drawWorld();return true}
  const canvas=$('scene'),c=canvas.getContext('2d'),n=list.length,start=performance.now();
- const jar=id!=='ocean',duration=jar?1250:950,stage=photoWorldStage(id,n-1),fullJar=id==='jar'?realImage(photoWorldSources.jar.full):null,
+ const jar=id!=='ocean',duration=jar?1900:950,stage=photoWorldStage(id,n-1),fullJar=id==='jar'?realImage(photoWorldSources.jar.full):null,
   slot=jarSlots[Math.max(0,Math.min(365,n)-1)],roll=id==='jar'?fullJar&&jarScrolls(fullJar)[slot.cut]:jar?realImage(photoRollSrc):null;
  const changed=id==='jar'||photoWorldStage(id,n)!==stage;
  const target=id==='jar'?slot.y*.6:435-(435-139)*stage[3];

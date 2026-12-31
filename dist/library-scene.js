@@ -45,7 +45,7 @@ function libraryPaint(canvas,n,specials,arriving=-1,progress=1){
 function animateLibrary(){
  if(activePage!=='home'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  cancelAnimationFrame(animFrame);const list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),idx=list.findIndex(r=>r.date===selected),t0=performance.now();if(idx<0)return;
- function frame(now){if(theme().id!=='books'||activePage!=='home'){animFrame=0;return}const t=Math.min(1,(now-t0)/900),e=t*t*(3-2*t);libraryPaint($('scene'),list.length,specialIndices(list),idx,e);if(t<1)animFrame=requestAnimationFrame(frame);else animFrame=0}
+ function frame(now){if(theme().id!=='books'||activePage!=='home'){animFrame=0;return}const t=Math.min(1,(now-t0)/1900),e=t*t*(3-2*t);libraryPaint($('scene'),list.length,specialIndices(list),idx,e);if(t<1)animFrame=requestAnimationFrame(frame);else animFrame=0}
  animFrame=requestAnimationFrame(frame)
 }
 function libraryClick(e){

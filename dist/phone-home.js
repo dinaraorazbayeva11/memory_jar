@@ -12,11 +12,8 @@ function centerScene(part=.5,smooth=false){
 }
 // Where the newest memory appears, as a share of the picture's width.
 function arrivalPart(){
-  const id=theme().id,list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),i=list.findIndex(r=>r.date===selected),n=list.length;if(i<0)return .5;
-  if(id==='eveningTown'){const [z,cx]=lightView(id,n);return .5+(lightCenter(id,i)[0]-cx)*z/1500}
-  if(id==='books'){const [z,cx]=libraryView(n),b=libraryBooks[i];return .5+(b.x+b.w/2-cx)*z/900}
-  if(id==='stars'){const p=realStarPoints[Math.max(0,Math.min(364,memoryDays(list)[i]-1))];return p?p[0]/900:.5}
-  return .5;
+  const id=theme().id,list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),i=list.findIndex(r=>r.date===selected);
+  return i<0||i>364?.5:arrivalSpots(id,i,list.length,list)[0]?.[0]??.5;
 }
 // A fresh memory is always seen joining the collection.
 function showArrival(){
@@ -26,5 +23,6 @@ function showArrival(){
 function showEntryForm(){if(isPhoneLayout())document.querySelector('.compose').scrollIntoView({block:'start',behavior:'instant'})}
 function wirePhoneHome(){
   new ResizeObserver(()=>{const key=document.body.dataset.world+':'+$('scene').clientWidth;if(key!==sceneCentred){sceneCentred=key;centerScene()}}).observe($('scene'));
-  new MutationObserver(()=>{sceneCentred='';requestAnimationFrame(()=>centerScene())}).observe(document.body,{attributes:true,attributeFilter:['data-world']});
+  let world=document.body.dataset.world;
+  new MutationObserver(()=>{if(world===document.body.dataset.world)return;world=document.body.dataset.world;sceneCentred='';requestAnimationFrame(()=>centerScene())}).observe(document.body,{attributes:true,attributeFilter:['data-world']});
 }

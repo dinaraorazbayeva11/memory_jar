@@ -81,6 +81,7 @@ function renderTulipPlot(canvas,n,preview,specials,arrival,progress){
  }
  if(canvas.id==='scene')floraHit=tulipPlotGrid.slice(0,count).map((p,i)=>({x:p.x,y:p.y,i}));
 }
+const LEAF_SUMMER=['#3f6b1f','#6d9a34','#93b84c'];
 const oakStages=[0,90,180,365];
 function floraOakMask(c,n,stage){
  const start=oakStages[stage],end=oakStages[stage+1],t=floraClamp((n-start)/(end-start),0,1);
@@ -89,14 +90,14 @@ function floraOakMask(c,n,stage){
  // separate spring photograph makes the middle of the year a real airy crown.
  for(let i=start;i<Math.min(end,Math.ceil(n));i++){
  const frac=floraClamp(n-i,0,1),[x,y,,size]=oakTwigPoints[i];
- const radius=(stage===0?21+24*t:23+18*t)*(.9+.12*size)*Math.sqrt(frac);
+ const radius=(stage===0?(i<30?31:21)+24*t:23+18*t)*(.9+.12*size)*Math.sqrt(frac);
  if(radius<.5)continue;
  const g=c.createRadialGradient(x,y,Math.max(0,radius*.50),x,y,radius);
  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,.97)');g.addColorStop(1,'rgba(255,255,255,0)');
  c.fillStyle=g;c.fillRect(x-radius,y-radius,2*radius,2*radius);
  }
  // Near the end of each photographic phase, finish the gaps smoothly.
- const final=stage===0?floraClamp((t-.86)/.14,0,1):floraClamp((t-.15)/.85,0,1);
+ const final=stage===0?floraClamp((t-.86)/.14,0,1):floraClamp((t-.72)/.28,0,1);
  if(final>0){c.fillStyle='rgba(255,255,255,'+final*final+')';c.fillRect(0,0,900,540)}
 }
 function floraComposite(c,photo,mask){
@@ -126,6 +127,8 @@ function renderFlora(canvas,id,n,preview=false,design=null,specials=null,days=nu
  else if(grow<180){realCover(c,spring);floraOakMask(mask,grow,1);floraComposite(c,rich,floraMask)}
  else{realCover(c,rich);floraOakMask(mask,grow,2);floraComposite(c,full,floraMask)}
  }
+ // Every memory is also one leaf of its own, on its own twig.
+ if(id==='tree')for(let i=0;i<Math.ceil(grow);i++){const p=oakTwigPoints[i],k=Math.min(1,grow-i);c.save();c.translate(p[0],p[1]);sparkLeaf(c,(i<12?22:i<40?17:12)*k,i*2.39996,1,grow>180?LEAF_SUMMER:undefined);c.restore()}
  if(specials&&!preview)for(const i of specials){if(i<grow)floraGlow(c,id,i)}
  if(arrival>=0&&progress>0&&progress<1)floraGlow(c,id,Math.min(364,Math.floor(n)-1),1+Math.sin(progress*Math.PI)*1.4,true);
  if(canvas.id==='scene')floraHit=Array.from({length:Math.floor(n)},(_,i)=>({...floraLocation(id,i),i}));
@@ -136,7 +139,7 @@ function animateFloraArrival(){
  const id=theme().id;if(!floraBg[id]||activePage!=='home'||matchMedia('(prefers-reduced-motion: reduce)').matches||!realImage(floraFull[id]))return;
  cancelAnimationFrame(animFrame);const list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),idx=list.findIndex(r=>r.date===selected);if(idx<0)return;
  const canvas=$('scene'),sp=specialIndices(list),start=performance.now(),n=list.length;let last=0;
- function frame(now){if(theme().id!==id||activePage!=='home'){animFrame=0;return}const t=Math.min(1,(now-start)/1100),e=t*t*(3-2*t);
+ function frame(now){if(theme().id!==id||activePage!=='home'){animFrame=0;return}const t=Math.min(1,(now-start)/2200),e=t*t*(3-2*t);
  if(now-last>40||t===1){last=now;renderFlora(canvas,id,n,false,prefs.design,sp,null,0,idx,e)}
  if(t<1)animFrame=requestAnimationFrame(frame);else animFrame=0}
  animFrame=requestAnimationFrame(frame)

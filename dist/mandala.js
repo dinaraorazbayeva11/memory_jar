@@ -88,7 +88,7 @@ function animateMandala(){
  const start=performance.now();let last=-1;
  function frame(now){
    if(theme().id!=='mandala'||activePage!=='home'){animFrame=0;return}
-   const t=Math.min(1,(now-start)/1000),e=1-Math.pow(1-t,3);
+   const t=Math.min(1,(now-start)/2000),e=1-Math.pow(1-t,3);
    if(now-last>38||t===1){
      const img=mandalaPaint(list.length,sp,idx+1,e,difficultIndices(list));c.setTransform(1,0,0,1,0,0);
      if(img)c.drawImage(img,0,0,canvas.width,canvas.height);last=now

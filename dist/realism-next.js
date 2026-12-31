@@ -69,7 +69,8 @@ function animatePuzzleAddition(){
 }
 function collectionSceneClick(e){
  const id=theme().id;if(!['jar','jarbow','jewels','postcards','mandala'].includes(id)||!records.length)return;
- if(['jewels','jar','jarbow'].includes(id)){showPage('memories');return}
+ if(FILL_WORLDS.has(id))return;
+ if(id==='jar'){showPage('memories');return}
  const box=$('scene').getBoundingClientRect(),crop=['jar','jarbow','jewels'].includes(id)&&matchMedia('(max-width:760px)').matches,scale=crop?Math.max(box.width/900,box.height/540):0,x=crop?(e.clientX-box.left+(900*scale-box.width)/2)/scale:(e.clientX-box.left)*900/box.width,y=crop?(e.clientY-box.top+(540*scale-box.height)/2)/scale:(e.clientY-box.top)*540/box.height,list=[...records].sort((a,b)=>a.date.localeCompare(b.date));
  if(id==='mandala'){mandalaClick(e);return}
  if(id==='postcards'){postcardSceneClick(e);return}

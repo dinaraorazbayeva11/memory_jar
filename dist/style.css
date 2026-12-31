@@ -470,8 +470,8 @@ canvas[data-scene-world="roseGarden"],canvas[data-scene-world="eveningTown"],can
 @media(max-width:760px){body[data-world="sea"] #home .scene #scene{aspect-ratio:1!important}}
 @media(max-width:560px){
  /* Square crops around the centre; the canvas keeps its own 5:3 box, so taps stay exact. */
- body:is([data-world="garland"],[data-world="snowGlobe"],[data-world="fireflies"],[data-world="roseGarden"]) #home .scene{aspect-ratio:1;overflow:hidden}
- body:is([data-world="garland"],[data-world="snowGlobe"],[data-world="fireflies"],[data-world="roseGarden"]) #home .scene #scene{aspect-ratio:5/3!important;width:166.667%!important;max-width:none;height:auto!important;margin-left:-33.333%}
+ body:is([data-world="garland"],[data-world="snowGlobe"],[data-world="fireflies"]) #home .scene{aspect-ratio:1;overflow:hidden}
+ body:is([data-world="garland"],[data-world="snowGlobe"],[data-world="fireflies"]) #home .scene #scene{aspect-ratio:5/3!important;width:166.667%!important;max-width:none;height:auto!important;margin-left:-33.333%}
  /* Wide views fill the height and can be moved sideways with a finger. */
  body:is([data-world="eveningTown"],[data-world="books"],[data-world="stars"],[data-world="tree"]) #home .scene{aspect-ratio:7/6;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none}
  body:is([data-world="eveningTown"],[data-world="books"],[data-world="stars"],[data-world="tree"]) #home .scene::-webkit-scrollbar{display:none}
@@ -525,3 +525,22 @@ canvas[data-scene-world="custom"]{aspect-ratio:1/1!important;width:100%;height:a
 .summary-dialog details{margin-top:10px}.summary-dialog summary{cursor:pointer;color:var(--green);font-size:15px;padding:6px 0}
 .summary-dialog .letter-lock{margin:10px 0 4px}
 @media(max-width:760px){.summary-card{padding:19px 18px}.summary-card .quiet-button{width:100%;min-height:46px}}
+
+/* The light that greets a new memory, exactly over the picture. */
+.scene{position:relative}.arrival-sparks{position:absolute;pointer-events:none;max-width:none!important;margin:0!important;border:0!important}
+/* The chosen collection is shown filled right above the list. */
+.designer{grid-template-areas:"shapes view" "shapes controls";grid-template-rows:auto 1fr}.designer-view{grid-area:view;min-width:0}.designer-shapes{grid-area:shapes}.designer-controls{grid-area:controls}
+.design-sample{margin:7px 0 0;font-size:14px;color:var(--ink)}
+@media(max-width:760px){
+ .designer{grid-template-areas:"view" "shapes" "controls";grid-template-rows:none;gap:12px}
+ .designer-view{position:sticky;top:0;z-index:3;background:var(--paper);padding:4px 0 8px}
+ #worldDialog #designCanvas{aspect-ratio:5/3!important;object-fit:cover;width:100%;height:auto}
+ #worldDialog #designCanvas:is([data-scene-world="mandala"],[data-scene-world="custom"]){object-fit:contain}
+ .designer .world-choices{max-height:none;overflow:visible}
+}
+@media(max-width:560px){body[data-world="roseGarden"] #home .scene{aspect-ratio:1;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none}body[data-world="roseGarden"] #home .scene::-webkit-scrollbar{display:none}body[data-world="roseGarden"] #home .scene #scene{aspect-ratio:5/3!important;width:166.667%!important;max-width:none;height:auto!important;margin:0}}
+@media(max-width:760px){
+ .designer{display:flex;flex-direction:column;align-items:stretch}.designer-controls{display:contents}
+ .designer-view{box-shadow:0 -40px 0 var(--paper)}
+ #worldDialog #applyDesign{position:sticky;bottom:0;z-index:3;box-shadow:0 0 0 8px var(--paper),0 40px 0 8px var(--paper)}
+}

@@ -56,7 +56,7 @@ function seaLightMask(c,p,alpha=1){
 function seaGlint(c,p,special,alpha=1){
   // Special memories get a tiny, warm shimmer within an authentic reflection.
   if(!special&&alpha<.01)return;
-  const {x,y,depth}=p,w=(special?12:8)+depth*10,h=.75+depth*.65;
+  const {x,y,depth}=p,w=(special?15:11)+depth*13,h=.95+depth*.95;
   c.save();c.globalCompositeOperation='screen';c.globalAlpha=alpha;
   const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,special?'#fff5d8d9':'#e7f3ffb0');g.addColorStop(.38,special?'#ffe4ae80':'#cbdcf959');g.addColorStop(1,'#ffffff00');
   c.translate(x,y);c.scale(w,h*2.7);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
@@ -95,7 +95,7 @@ function renderMoonSea(canvas,n,preview,design,specials,days,lightProgress=n){
     const finish=Math.max(0,(lightProgress-318)/47);
     if(finish){c.save();c.globalAlpha=finish*finish;c.drawImage(layers.full,0,0);c.restore()}
   }
-  for(let i=0;i<n;i++)if(specials?.has(i)&&lightProgress>i)seaGlint(c,seaPoint(i),true,Math.min(1,lightProgress-i)*.78)
+  for(let i=0;i<n;i++)if(lightProgress>i)seaGlint(c,seaPoint(i),specials?.has(i),Math.min(1,lightProgress-i)*(specials?.has(i)?.95:.8))
 }
 function animateMoonSea(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||activePage!=='home')return;
@@ -104,7 +104,7 @@ function animateMoonSea(){
   const canvas=$('scene'),start=performance.now(),days=memoryDays(list),specials=specialIndices(list),p=seaPoint(idx);
   function frame(now){
     if(theme().id!=='sea'||activePage!=='home'){animFrame=0;return}
-    let t=Math.min(1,(now-start)/1350),e=t*t*(3-2*t);
+    let t=Math.min(1,(now-start)/2200),e=t*t*(3-2*t);
     renderMoonSea(canvas,list.length,false,prefs.design,specials,days,idx===list.length-1?idx+e:list.length);
     const c=canvas.getContext('2d');seaGlint(c,p,specials.has(idx),Math.sin(Math.PI*t)*.9);
     if(t<1)animFrame=requestAnimationFrame(frame);else{animFrame=0;drawWorld()}

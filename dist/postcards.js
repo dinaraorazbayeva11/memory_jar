@@ -164,7 +164,7 @@ function animatePostcardAddition(){
  const start=performance.now();
  function frame(now){
    if(theme().id!=='postcards'||activePage!=='home'){animFrame=0;return}
-   const t=Math.min(1,(now-start)/1250),e=1-Math.pow(1-t,3);
+   const t=Math.min(1,(now-start)/1700),e=1-Math.pow(1-t,3);
    premiumWithState(list,()=>{
      c.setTransform(canvas.width/900,0,0,canvas.height/540,0,0);c.drawImage(base,0,0,900,540);
      c.save();c.globalAlpha=Math.min(1,t*8);postcardDraw(c,i,list.length,true,36*(1-e),-310*(1-e));c.restore();postcardForeground(c,bg);
