@@ -93,14 +93,10 @@ main{max-width:1360px}
 /* The golden chest keeps more of the screen on mobile without distorting or cropping the object. */
 @media(max-width:760px){body[data-world="jewels"] #scene,body[data-world="jewels"] .growth-scene canvas{aspect-ratio:5/4;object-fit:cover;object-position:center;width:100%;height:auto;display:block}}
 
-/* Keep the original Gemini night landscape intact, including the mountains and lake. */
-body[data-world="stars"] .scene{width:100%;max-width:460px;align-self:center}
-#scene[data-scene-world="stars"],#growthCanvas[data-scene-world="stars"],#designCanvas[data-scene-world="stars"]{aspect-ratio:4/5;width:100%;height:auto;object-fit:contain;display:block;margin:0 auto}
-#growthCanvas[data-scene-world="stars"]{max-width:390px}
-#designCanvas[data-scene-world="stars"]{max-width:360px}
-.growth-scene:has(#growthCanvas[data-scene-world="stars"]){background:transparent}
-.world-choice[data-theme="stars"] canvas{object-fit:contain;background:#172235}
-@media(max-width:760px){body[data-world="stars"] .scene{max-width:none}}
+/* Night lake stars world now matches all other horizontal 5:3 scenes (v63). */
+#scene[data-scene-world="stars"],#growthCanvas[data-scene-world="stars"],#designCanvas[data-scene-world="stars"]{aspect-ratio:5/3;width:100%;height:auto;object-fit:cover;display:block;margin:0 auto}
+.world-choice[data-theme="stars"] canvas{object-fit:cover;object-position:center;background:#172235}
+@media(max-width:760px){body[data-world="stars"] #scene,body[data-world="stars"] #growthCanvas,#designCanvas[data-scene-world="stars"]{aspect-ratio:4/3;object-fit:cover;object-position:center}}
 
 /* One full-width 5:3 sea on desktop; its exact centre 4:5 on mobile. */
 @media(max-width:760px){
@@ -362,3 +358,31 @@ html[data-season] button:focus-visible,html[data-season] input:focus-visible,htm
 body[data-world="roseGarden"] .scene,body[data-world="eveningTown"] .scene,body[data-world="snowGlobe"] .scene{min-height:0;flex:0 0 auto}
 canvas[data-scene-world="roseGarden"],canvas[data-scene-world="eveningTown"],canvas[data-scene-world="snowGlobe"]{aspect-ratio:5/3;min-height:0!important;height:auto!important;object-fit:contain;width:100%;display:block}
 #shakeSnow{align-self:flex-start;margin:6px 0;min-height:42px}
+
+/* === Polish pass v61: accessible modals, touch targets, smooth mobile feel === */
+.confirm-dialog{max-width:420px}
+.confirm-dialog p{line-height:1.5;margin:6px 0 18px}
+.delete-actions{display:flex;gap:10px;justify-content:flex-end}
+.delete-actions .primary{width:auto;min-width:120px}
+.danger-confirm{background:#a1493c!important;color:#fff!important}
+.danger-confirm:hover{background:#883b30!important}
+#scene{cursor:pointer}
+.world-actions button,.tools button,.icon-btn{min-height:42px}
+@media(max-width:760px){
+  .mobile-nav button{min-height:48px;justify-content:center}
+  .compose .tools button{min-height:44px}
+  .world-footer .random{min-height:40px;padding:8px 12px}
+}
+
+/* === Polish pass v62: fit #growthDialog cleanly without desktop scrollbar === */
+@media(min-width:761px){
+  .growth-dialog{padding:20px 24px}
+  .growth-scene{display:flex;justify-content:center;align-items:center}
+  .growth-scene canvas{max-height:46vh;width:auto!important;max-width:100%;height:auto!important;margin:0 auto}
+  .growth-controls{gap:9px;margin-top:11px}
+  .growth-dialog .primary{margin-top:6px;padding:11px 16px}
+}
+
+/* === Polish pass v63: unified 5:3 framing across stars/sea/ocean/jar/jewels === */
+.world-choice[data-theme="stars"] canvas{aspect-ratio:5/3!important;object-fit:cover!important;object-position:center!important}
+.world-choice[data-theme="jar"] canvas,.world-choice[data-theme="ocean"] canvas,.world-choice[data-theme="sea"] canvas{aspect-ratio:5/3;object-fit:cover;object-position:center}

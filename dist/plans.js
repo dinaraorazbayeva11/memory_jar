@@ -94,8 +94,9 @@ function wirePlans(){
       if(period!==planPeriod())toast('План перенесён в выбранный период');
     }
   };
-  $('deletePlan').onclick=()=>{
-    if(!prefs.plans.some(p=>p.id===editingPlanId)||!confirm('Удалить этот план?'))return;
+  $('deletePlan').onclick=async()=>{
+    if(!prefs.plans.some(p=>p.id===editingPlanId))return;
+    if(!(await askConfirm('План будет удалён из списка.',{title:'Удалить этот план?',confirmLabel:'Удалить',danger:true})))return;
     if(savePlans(prefs.plans.filter(p=>p.id!==editingPlanId))){$('planEditDialog').close();renderPlans();toast('План удалён')}
   };
   $('planEditDialog').addEventListener('close',()=>editingPlanId=null);

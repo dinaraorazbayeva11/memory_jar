@@ -29,19 +29,21 @@ rosePositions.push(...roseRows);
 function rosePaint(canvas,n,specials,arriving=-1,progress=1){
  const c=canvas.getContext('2d');n=Math.max(0,Math.min(n,365));
  c.setTransform(canvas.width/1500,0,0,canvas.height/900,0,0);c.clearRect(0,0,1500,900);
- const empty=realImage(ROSE_ROOT+'empty.jpg'),first=realImage(ROSE_ROOT+'first.jpg');
- if(empty)c.drawImage(empty,0,0,1500,900);else{c.fillStyle='#172a39';c.fillRect(0,0,1500,900)}
- if(n&&first){c.save();c.globalAlpha=arriving===0?progress:1;c.drawImage(first,0,0,1500,900);c.restore()}
- const ordered=rosePositions.slice(1,n).map((p,i)=>({...p,i:i+1})).sort((a,b)=>a.y-b.y);
- for(const p of ordered){
-  const im=realImage(ROSE_ROOT+'plants.png');if(!im)continue;
-  const q=p.i===arriving?progress:1,sp=specials?.has(p.i),sz=(sp?1.08:1),w=p.w*sz,h=p.h*sz;
-  const sw=im.width/3,sh=im.height/3,sx=(p.asset%3)*sw,sy=Math.floor(p.asset/3)*sh;
-  c.save();c.globalAlpha=q;
-  c.fillStyle='rgba(6,15,10,.24)';c.beginPath();c.ellipse(p.x,p.y-2,w*.32,h*.08,0,0,Math.PI*2);c.fill();
-  c.translate(p.x,p.y);c.rotate(p.rot*.40);c.scale((p.asset%2?1:-1)*(.88+.12*q),.80+.20*q);
-  c.filter='brightness('+Math.min(1.03,p.shade*(sp?1.13:1))+') saturate(.94)';
-  c.drawImage(im,sx,sy,sw,sh,-w*.5,-h,w,h);c.filter='none';c.restore();
+ // Smooth photographic transition across the 3 pixel-aligned 5:3 bush stages (v66).
+ const s1=realImage('photos/rose-prince-stage1-empty-bushes-5x3.webp');
+ const s2=realImage('photos/rose-prince-stage2-mid-bloom-5x3.webp');
+ const s3=realImage('photos/rose-prince-stage3-full-bloom-5x3.webp');
+ if(s1)c.drawImage(s1,0,0,1500,900);else{c.fillStyle='#1d2b24';c.fillRect(0,0,1500,900)}
+ if(n>1){
+  const t1=Math.min(1,(n-1)/160);
+  if(s2){c.save();c.globalAlpha=t1;c.drawImage(s2,0,0,1500,900);c.restore()}
+ }
+ if(n>160){
+  const t2=Math.min(1,(n-160)/205);
+  if(s3){c.save();c.globalAlpha=t2;c.drawImage(s3,0,0,1500,900);c.restore()}
+ }
+ if(arriving===0&&progress<1&&s1){
+  c.save();c.globalAlpha=1-progress;c.fillStyle='#16211b';c.fillRect(0,0,1500,900);c.restore();
  }
 }
 function townPaint(canvas,n,specials,arriving=-1,progress=1){

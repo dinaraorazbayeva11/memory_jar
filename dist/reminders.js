@@ -2,7 +2,8 @@
 // Calendar events are created by the person in their own calendar.
 // No background push, server account or diary content is needed.
 const REMINDER_TITLE='Что хорошего сегодня?';
-const REMINDER_URL='https://sobirat-khoroshee-2027.steady-sun-1997.chatgpt.site';
+function getReminderUrl(){try{if(location&&/^https?:/.test(location.protocol))return location.origin+location.pathname.replace(/index\.html$/,'')}catch{}return 'https://dinaraorazbayeva11.github.io/memory_jar/'}
+const REMINDER_URL=getReminderUrl();
 function validReminderTime(value){return typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value)?value:'20:30'}
 function calendarDay(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 function calendarStamp(d){return calendarDay(d)+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00'}
@@ -25,7 +26,7 @@ function foldCalendarLine(line){
 }
 function reminderICS(schedule,created=new Date()){
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kopilka Moments//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',
- 'UID:kopilka-mgnoveniy-2027@sobirat-khoroshee-2027.chatgpt.site',
+ 'UID:kopilka-mgnoveniy-2027@'+((()=>{try{return location.hostname||'memory-jar-2027.local'}catch{return 'memory-jar-2027.local'}})()),
  'DTSTAMP:'+created.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),
  'DTSTART:'+schedule.start,'DTEND:'+schedule.finish,schedule.rule,
  'SUMMARY:'+icsEscape(REMINDER_TITLE),'DESCRIPTION:'+icsEscape(reminderDescription()),

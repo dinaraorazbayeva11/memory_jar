@@ -1,7 +1,7 @@
 /* Four fine-art worlds. Original photographic backgrounds and local, real-time effects. */
 const PREMIUM_WORLDS = new Set(['jar','jarbow','stars','jewels','aquarium']);
 Object.assign(REAL_WORLDS, {
-  jar:'photos/memory-jar-empty-5x3.webp', jarbow:'photos/premium-jar.jpg', stars:'photos/gemini-night-lake.webp',
+  jar:'photos/jar-365-empty-5x3.webp', jarbow:'photos/premium-jar.jpg', stars:'photos/gemini-night-lake.webp',
   jewels:'photos/jewels-golden-chest.png', aquarium:'photos/premium-aquarium.jpg'
 });
 // Photographs are loaded when their world is displayed.
@@ -171,39 +171,50 @@ function premiumSpark(c,x,y,r,alpha=1,col='#fff2d1'){
   }
   artEllipse(c,x,y,Math.max(.45,r*.25),Math.max(.45,r*.25),'#ffffff');c.restore()
 }
-// The logical grid is 900×540, but the night scene is portrait 4:5.
+// Crisp astrophotography star rendering (v64): pinpoint cores, power-law brightness, restrained halo.
 function premiumStarSpark(c,x,y,r,alpha=1,col='#e8efff'){
-  c.save();c.translate(x,y);c.scale(900/432,1);c.globalCompositeOperation='screen';
+  c.save();c.translate(x,y);c.globalCompositeOperation='screen';
   c.globalAlpha*=alpha;
-  // Optical halo, rather than a decorative four-point icon.
-  realGlow(c,0,0,r*5.4,col,.68);
-  realGlow(c,0,0,r*1.4,'#ffffff',.46);
+  realGlow(c,0,0,r*3.6,col,.48);
+  realGlow(c,0,0,r*.9,'#ffffff',.72);
   c.restore()
 }
 function premiumNightStar(c,x,y,r,i){
-  const quiet=artDifficult.has(i),sp=artSpecials.has(i)&&!quiet,day=realSeqDay(i),tone=(day*73)%17;if(quiet)r*=.57;
-  const col=sp?'#ffdbab':tone===0?'#f5d4ad':tone<6?'#c5ddff':'#eef3ff';
-  c.save();c.translate(x,y);c.scale(900/432,1);c.globalCompositeOperation='screen';
-  const bright=sp||r>1.75,altitude=1-.28*Math.pow(y/420,3);
-  // A compact core and photographic feather, brightest stars have much
-  // larger apparent halos without enlarging all 365 points.
-  c.globalAlpha*=altitude*(quiet?.43:1);
-  realGlow(c,0,0,r*(bright?4.0:2.05),col,bright?.72:.29);
-  const g=c.createRadialGradient(0,0,0,0,0,r*1.13);
-  g.addColorStop(0,bright?'#ffffff':'#eef4ffdc');
-  g.addColorStop(.20,bright?'#ffffffed':col+'c8');
-  g.addColorStop(.49,col+'67');g.addColorStop(1,col+'00');
-  artEllipse(c,0,0,r*1.13,r*1.13,g);
-  // Extremely restrained diffraction for the brightest first/special moment.
-  if(sp||i===0){
-    const len=r*2.25;
+  const quiet=artDifficult.has(i),sp=artSpecials.has(i)&&!quiet,day=realSeqDay(i),tone=(day*73)%17;
+  const hero=(i===0||i===19||i===64||i===128||i===211||i===297)&&!quiet;
+  const bright=hero||sp||(day%19===0);
+  const mid=!bright&&(day%5===0);
+  const col=hero?'#f5f7ff':sp?'#ffe8c8':tone===0?'#ffe8c8':tone<5?'#cadeff':'#f2f6ff';
+  const alt=Math.max(.38,Math.min(1,1-.55*Math.pow(Math.max(0,y)/380,2.4)));
+  const pr=quiet?.45:hero?1.85:bright?1.25:mid?.82:.52;
+  c.save();c.translate(x,y);c.globalCompositeOperation='screen';
+  c.globalAlpha*=alt*(quiet?.55:1);
+  // Subtle tight optical halo only for brighter stars.
+  if(hero||bright){
+    realGlow(c,0,0,pr*(hero?5.2:3.2),col,hero?.52:.30);
+    realGlow(c,0,0,pr*1.9,col,hero?.65:.40);
+  }else if(mid){
+    realGlow(c,0,0,pr*2.2,col,.22);
+  }
+  // Razor-sharp tiny pinpoint core.
+  artEllipse(c,0,0,pr*(hero?1.0:bright?.9:.78),pr*(hero?1.0:bright?.9:.78),hero||bright?'#ffffff':'#f6f9ffe6');
+  // Hair-thin diffraction rays ONLY on the 6 hero stars.
+  if(hero){
+    const len=pr*6.5;
     for(const a of [0,Math.PI/2]){
       c.save();c.rotate(a);const ray=c.createLinearGradient(-len,0,len,0);
-      ray.addColorStop(0,col+'00');ray.addColorStop(.5,col+'58');ray.addColorStop(1,col+'00');
-      c.fillStyle=ray;c.fillRect(-len,-.24,len*2,.48);c.restore()
+      ray.addColorStop(0,col+'00');ray.addColorStop(.5,col+'70');ray.addColorStop(1,col+'00');
+      c.fillStyle=ray;c.fillRect(-len,-.22,len*2,.44);c.restore()
     }
   }
   c.restore();
+  // Ultra-subtle water reflection glint for hero stars only.
+  if(hero){
+    const ry=468+(380-Math.min(380,y))*.14;
+    c.save();c.globalCompositeOperation='screen';c.globalAlpha*=.24;
+    artEllipse(c,x,ry,pr*3.2,.45,col+'cc');
+    c.restore();
+  }
 }
 function premiumItem(c,id,p,i,opts={}){
   let [x,y,w,h,a]=p;const sp=artSpecials.has(i),qu=realRandom(i);
