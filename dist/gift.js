@@ -1,0 +1,35 @@
+"use strict";
+/* The New Year gift: a wrapped box on the very first visit, then the greeting.
+   index.html adds the class "gift-first" before anything is painted, so a friend
+   never sees the diary behind the box. The home page button shows it again. */
+let giftClosed=null,giftTimer=0;
+const giftBehind=()=>[...document.body.children].filter(e=>e.id!=='giftOpening'&&e.tagName!=='SCRIPT');
+function giftBits(box,count,make){box.replaceChildren(...Array.from({length:count},(_,i)=>{const s=document.createElement('i');for(const [k,v] of Object.entries(make(i)))s.style.setProperty(k,v);return s}))}
+function showGift(done){
+  const g=$('giftOpening'),r=(a,b)=>a+Math.random()*(b-a);
+  giftClosed=done||null;clearTimeout(giftTimer);g.classList.remove('opening','opened','leaving');
+  giftBits($('giftSnow'),34,()=>({left:r(0,100)+'%','--s':r(2,6)+'px','--t':r(9,20)+'s','--d':-r(0,20)+'s','--x':r(-40,40)+'px','--o':r(.25,.8)}));
+  giftBits($('giftSparks'),30,i=>({'--x':r(-150,150)+'px','--y':-r(90,330)+'px','--s':r(4,10)+'px','--d':r(.75,1.35)+'s'}));
+  document.documentElement.classList.add('gift-open');giftBehind().forEach(e=>e.inert=true);
+  $('giftMessage').inert=true;$('giftBox').disabled=false;g.scrollTop=0;$('giftBox').focus({preventScroll:true});
+}
+function openGiftBox(){
+  const g=$('giftOpening');if(g.classList.contains('opening'))return;
+  g.classList.add('opening');$('giftBox').disabled=true;
+  giftTimer=setTimeout(()=>{g.classList.add('opened');$('giftMessage').inert=false;$('giftEnter').focus({preventScroll:true})},matchMedia('(prefers-reduced-motion: reduce)').matches?150:2150);
+}
+function closeGift(){
+  const g=$('giftOpening'),root=document.documentElement;if(!root.classList.contains('gift-open')||g.classList.contains('leaving'))return;
+  clearTimeout(giftTimer);g.classList.add('leaving');giftBehind().forEach(e=>e.inert=false);
+  if(!prefs.giftSeen){prefs.giftSeen=true;persist()}
+  setTimeout(()=>{root.classList.remove('gift-open','gift-first');g.classList.remove('opening','opened','leaving');$('giftSnow').replaceChildren();$('giftSparks').replaceChildren();const next=giftClosed;giftClosed=null;if(next)next();else $('giftAgain').focus({preventScroll:true})},380);
+}
+// Resolves at once for everybody who has already unwrapped the gift.
+function firstGift(){
+  if(prefs.onboarded||prefs.giftSeen||isInstalled()){document.documentElement.classList.remove('gift-first');return Promise.resolve()}
+  return new Promise(showGift);
+}
+function wireGift(){
+  $('giftBox').onclick=openGiftBox;$('giftEnter').onclick=closeGift;$('giftAgain').onclick=()=>showGift();
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('gift-open')&&!document.documentElement.classList.contains('gift-first'))closeGift()});
+}

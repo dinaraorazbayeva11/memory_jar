@@ -14,8 +14,9 @@ function lightView(id,n){
  for(let i=0;i<n;i++){const [x,y]=lightCenter(id,i);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
  // Windows are framed together with their reflections in the canal.
  if(s.water){y0=Math.min(y0,330);y1=Math.max(y1,700)}
+ // The tree always stands in the middle, also in the square crop on phones.
  const wide=1+s.zoom*Math.pow(1-n/365,s.ease||1.7),z=Math.max(1,Math.min(wide,1380/(x1-x0+160),840/(y1-y0+150))),hw=750/z,hh=450/z;
- return[z,Math.max(hw,Math.min(1500-hw,(x0+x1)/2)),Math.max(hh,Math.min(900-hh,(y0+y1)/2))];
+ return[z,s.water?Math.max(hw,Math.min(1500-hw,(x0+x1)/2)):750,Math.max(hh,Math.min(900-hh,(y0+y1)/2))];
 }
 function lightSpot(g,x,y,r,core=.36){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#000');q.addColorStop(core,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
 function lightMask(g,id,i){
