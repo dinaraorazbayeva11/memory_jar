@@ -507,3 +507,21 @@ canvas[data-scene-world="custom"]{aspect-ratio:1/1!important;width:100%;height:a
 .letter-ideas li{padding-left:22px;position:relative}.letter-ideas li:before{content:"✧";position:absolute;left:0;color:var(--gold)}
 .letter-dialog textarea{min-height:170px}
 .ask-dinara{margin:14px 0 4px;padding:13px 16px;border-radius:14px;background:var(--season-note,#f5ead6);color:var(--season-note-ink,#6d5434);font:italic 400 16.5px/1.45 Georgia,"Times New Roman",serif;text-align:center}
+/* The line under the name is a whole phrase, so it is set as text and may wrap. */
+.brand small{font-size:12px;line-height:1.3;letter-spacing:0;text-transform:none;white-space:normal;max-width:215px;margin-top:2px;color:var(--muted)}
+@media(max-width:760px){.brand small{font-size:11.5px;max-width:min(240px,62vw)}}
+/* Summaries of a month and of the year. */
+.summary-card{margin:0 0 20px;padding:22px 24px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;background:linear-gradient(135deg,var(--paper),var(--season-note,#f6ecd9))}
+.summary-card[hidden],.summary-card [hidden],.summary-dialog [hidden]{display:none}
+.summary-card h2,.summary-card p{margin:0}.summary-card h2{font-size:27px}
+.summary-stats{display:flex;flex-wrap:wrap;gap:8px}
+.summary-stats span{padding:5px 12px;border-radius:99px;background:#ffffffa8;color:var(--ink);font-size:14.5px}
+.summary-text{font:400 18px/1.6 Georgia,"Times New Roman",serif;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch}
+.summary-hint{color:var(--muted);font-size:15.5px}
+.summary-dialog{width:min(94vw,560px)}
+.summary-dialog p{margin:14px 0 9px;line-height:1.45}
+.summary-dialog textarea{width:100%;border:1px solid var(--line);background:#fffefa;border-radius:12px;padding:13px;font-size:16px;line-height:1.5;resize:vertical}
+.summary-dialog .primary{width:100%;margin:4px 0}
+.summary-dialog details{margin-top:10px}.summary-dialog summary{cursor:pointer;color:var(--green);font-size:15px;padding:6px 0}
+.summary-dialog .letter-lock{margin:10px 0 4px}
+@media(max-width:760px){.summary-card{padding:19px 18px}.summary-card .quiet-button{width:100%;min-height:46px}}
