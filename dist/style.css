@@ -478,3 +478,12 @@ canvas[data-scene-world="roseGarden"],canvas[data-scene-world="eveningTown"],can
  body:is([data-world="eveningTown"],[data-world="books"],[data-world="stars"],[data-world="tree"]) #home .scene #scene{aspect-ratio:5/3!important;width:142.858%!important;max-width:none;height:auto!important;margin:0}
 }
 @media(max-height:720px){.gift-message img{aspect-ratio:2/1}.gift-words{padding:15px 18px 17px}.gift-words h2{font-size:25px;margin-bottom:8px}#giftOpening .gift-words p{font-size:15.5px;line-height:1.42;margin-bottom:7px}#giftOpening .gift-words .gift-sign{margin:8px 0 12px;font-size:19px}#giftOpening .gift-message{top:12px}}
+/* A puzzle made from the person's own picture. */
+body[data-world="custom"] .scene{width:100%;max-width:540px;align-self:center;flex:0 0 auto;min-height:0}
+canvas[data-scene-world="custom"]{aspect-ratio:1/1!important;width:100%;height:auto;min-height:0;display:block;margin:0 auto}
+#growthCanvas[data-scene-world="custom"]{max-width:500px}
+#designCanvas[data-scene-world="custom"]{max-width:400px}
+.world-choice canvas[data-scene-world="custom"]{aspect-ratio:5/3!important;object-fit:cover}
+.growth-scene:has(#growthCanvas[data-scene-world="custom"]){background:transparent}
+.custom-controls .puzzle-upload{border-color:#355c69;min-height:48px;background:#355c69;color:#fff;font-size:16px}
+#photoShiftRange{width:100%}
