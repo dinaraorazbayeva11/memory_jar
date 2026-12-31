@@ -395,3 +395,4 @@ canvas[data-scene-world="roseGarden"],canvas[data-scene-world="eveningTown"],can
 .install-dialog .primary{width:100%;margin-bottom:8px}
 
 .plans-layout .letter-card{margin-top:18px}
+.letter-dialog textarea{border:1px solid #c6d0c0;background:#fffefa;border-radius:12px;padding:13px;font-size:16px;line-height:1.5}
