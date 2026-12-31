@@ -1,5 +1,5 @@
 /* Fixed-photography worlds. New elements are tied to individual permanent positions. */
-const ROSE_ROOT='photos/rose-garden/',TOWN_ROOT='photos/evening-town/';
+const ROSE_ROOT='photos/rose-garden/';
 const RD_WORLD_IDS=new Set(['roseGarden','eveningTown','snowGlobe']);
 function rdRng(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
 const rr=rdRng(20270227);
@@ -46,45 +46,7 @@ function rosePaint(canvas,n,specials,arriving=-1,progress=1){
   c.save();c.globalAlpha=1-progress;c.fillStyle='#16211b';c.fillRect(0,0,1500,900);c.restore();
  }
 }
-function townPaint(canvas,n,specials,arriving=-1,progress=1){
- const c=canvas.getContext('2d'),base=realImage(TOWN_ROOT+'empty.jpg'),glow=realImage(TOWN_ROOT+'glow.jpg');
- n=Math.min(365,Math.max(0,n));
- c.setTransform(canvas.width/1500,0,0,canvas.height/900,0,0);c.clearRect(0,0,1500,900);
- if(base)c.drawImage(base,0,0,1500,900);else{c.fillStyle='#1a2d43';c.fillRect(0,0,1500,900)}
- if(!glow)return;
- // Real lit glass from the supplied emitted-light photograph, used at mapped glass coordinates.
- const samples=townSlots.filter(a=>a[4]&&a[3]>=13&&a[2]>=7&&a[0]>90&&a[0]<1200);
- const rng=rdRng(20271231);
- c.save();c.globalCompositeOperation='lighter';
- for(let i=0;i<n;i++){
-  const [x,y,w,h,known]=townSlots[i],p=i===arriving?progress:1,sp=specials?.has(i);
-  const variation=.91+rng()*.09;
-  c.globalAlpha=p*((sp||i===0)?1:variation);
-  if(known){
-   let pad=2;
-   c.drawImage(glow,x-w/2-pad,y-h/2-pad,w+2*pad,h+2*pad,x-w/2-pad,y-h/2-pad,w+2*pad,h+2*pad);
-  }else{
-   const s=samples[i%samples.length],ww=w*.84,hh=h*.91;
-   c.drawImage(glow,s[0]-s[2]/2,s[1]-s[3]/2,s[2],s[3],x-ww/2,y-hh/2,ww,hh);
-  }
-  if(i===arriving||sp||i===0){
-   const R=Math.max(w,h)*1.3,g=c.createRadialGradient(x,y,1,x,y,R);
-   g.addColorStop(0,'rgba(255,184,90,.25)');g.addColorStop(1,'rgba(255,184,90,0)');c.fillStyle=g;c.fillRect(x-R,y-R,2*R,2*R)
-  }
- }
- // Very soft fragmented reflections only where there is a line of sight to the lake.
- const bins=new Map();for(let i=0;i<n;i++){const [x,y,w,h]=townSlots[i];if(y<620)continue;const b=Math.round(x/13)*13;bins.set(b,(bins.get(b)||0)+(i===arriving?progress:1)*h/25)}
- const refl=rdRng(91027);
- for(const [x,k] of bins){
-  const strength=Math.min(.58,k*.19);
-  for(let j=0;j<21;j++){
-   const yy=819+j*4.0+refl()*3,ww=(1+refl()*4+j*.13)*Math.min(1.4,.65+k*.22);
-   c.globalAlpha=strength*(1-j/24)*(.28+refl()*.72);c.fillStyle='#f7bd78';c.fillRect(x+(refl()-.5)*9-ww/2,yy,ww,.5+refl()*1.2);
-  }
- }
- c.restore();
-}
-function rdPaint(canvas,id,n,specials,arriving=-1,progress=1){if(id==='roseGarden')return rosePaint(canvas,n,specials,arriving,progress);if(id==='snowGlobe')return snowPaint(canvas,n,specials,arriving,progress,arriving>=0?progress:0);return townPaint(canvas,n,specials,arriving,progress)}
+function rdPaint(canvas,id,n,specials,arriving=-1,progress=1){if(id==='roseGarden')return rosePaint(canvas,n,specials,arriving,progress);if(id==='snowGlobe')return snowPaint(canvas,n,specials,arriving,progress,arriving>=0?progress:0);return lightPaint(canvas,id,n,specials,arriving,progress)}
 function animateRdWorld(){
  if(activePage!=='home'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  if(theme().id==='snowGlobe')return snowArrival();
@@ -94,8 +56,9 @@ function animateRdWorld(){
 }
 function rdWorldClick(e){
  const id=theme().id;if(!RD_WORLD_IDS.has(id)||!records.length)return;
+ if(id==='eveningTown'){const list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),hit=lightHit(id,e,list.length);if(hit>=0)openMemory(list[hit]);return}
  const rect=$('scene').getBoundingClientRect();let x=(e.clientX-rect.left)*1500/rect.width,y=(e.clientY-rect.top)*900/rect.height;if(id==='snowGlobe'){x=(x-750)/SNOW_Z+750;y=(y-450)/SNOW_Z+SNOW_Y}
- const points=id==='roseGarden'?rosePositions:id==='snowGlobe'?(snowHitPoints.length?snowHitPoints:snowPositions.map(p=>snowPose(p,snowClock,snowSpin,0))):townSlots,list=[...records].sort((a,b)=>a.date.localeCompare(b.date));
+ const points=id==='roseGarden'?rosePositions:(snowHitPoints.length?snowHitPoints:snowPositions.map(p=>snowPose(p,snowClock,snowSpin,0))),list=[...records].sort((a,b)=>a.date.localeCompare(b.date));
  let best=-1,d=Infinity;
  for(let i=0;i<Math.min(list.length,365);i++){
   const p=points[i],px=id==='roseGarden'||id==='snowGlobe'?p.x:p[0],py=id==='roseGarden'?(p.glass?p.y:p.y-p.h*.68):id==='snowGlobe'?p.y:p[1];

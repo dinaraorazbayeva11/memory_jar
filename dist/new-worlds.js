@@ -49,17 +49,6 @@ for(let i=1;i<365;i++){
 craftPts.fireflies=firePts;
 
 
-// Light positions follow the increasing width of the actual photographed fir.
-// Each tier sweeps gently across its branches rather than forming straight rows.
-const treeTiers=[
- [70,25,12],[94,53,14],[119,69,16],[145,87,18],[172,105,20],
- [199,122,23],[226,139,24],[253,154,25],[280,168,28],[307,180,29],
- [334,190,31],[361,203,33],[388,213,34],[415,225,29],[442,232,29]
-]; // 365 bulbs
-const garlandPts=[];
-for(let row=0;row<treeTiers.length;row++){const [y,w,n]=treeTiers[row];let seq=[];for(let i=0;i<n;i++){let t=(i+.5)/n,z=2*t-1,r=newSeed(row*83+i);seq.push([450+w*z+(r()-.5)*6,y+7*Math.sin(t*Math.PI)+5*Math.sin(t*3*Math.PI+row*.85)+(r()-.5)*18,row])}if(row%2)seq.reverse();garlandPts.push(...seq)}
-// Wind from top to bottom, a new bulb at a time.
-craftPts.garland=garlandPts;
 
 // 365 individual satin stitches: a central botanical sprig surrounded by
 // symmetric wreath leaves. Stitches are grouped into leaves, not random dots.
@@ -150,6 +139,7 @@ function paintFireflyJar(c,pts,n,specials,arriving,fade,seconds=0){
  }
 }
 function renderNewWorld(canvas,id,n,specials=new Set(),difficults=new Set(),arriving=-1,fade=1,seconds=0){
+ if(id==='garland')return lightPaint(canvas,id,n,specials,arriving,fade);
  const c=canvas.getContext('2d');c.setTransform(canvas.width/900,0,0,canvas.height/540,0,0);c.clearRect(0,0,900,540);const pts=craftPts[id];n=Math.max(0,Math.min(365,n));specials=specials||new Set();difficults=difficults||new Set();const [zoom,cx,cy]=craftView(id,n);c.translate(450,270);c.scale(zoom,zoom);c.translate(-cx,-cy);
  if(id==='fireflies'){
    paintFireflyJar(c,pts,n,specials,arriving,fade,seconds);
@@ -169,9 +159,6 @@ function renderNewWorld(canvas,id,n,specials=new Set(),difficults=new Set(),arri
  }else if(id==='mosaic'){
    const im=realImage('photos/mosaic-base.png');if(im){c.drawImage(im,0,0,900,540)}else{craftCloth(c,true);c.save();c.shadowColor='#342b235f';c.shadowBlur=19;c.shadowOffsetY=11;craftCircle(c,MOSAIC_CX,MOSAIC_CY,247,'#aa8e68');c.restore();craftCircle(c,MOSAIC_CX,MOSAIC_CY,245,'#e7dccc')}
    for(let i=0;i<n;i++){c.save();c.globalAlpha=i===arriving?fade:1;mosaicTile(c,pts[i],i,specials.has(i));c.restore()}
- }else if(id==='garland'){
-   const im=realImage('photos/garland-tree.png');if(im)c.drawImage(im,0,0,900,540);else{c.fillStyle='#21382b';c.fillRect(0,0,900,540)}
-   for(let i=0;i<n;i++){let [x,y,row]=pts[i],r=newSeed(i*39+6),sp=specials.has(i),size=(i===0?2.6:1.3+r()*1.12)*(sp?1.4:1),alpha=i===arriving?fade:1;c.save();c.globalAlpha=alpha;c.globalCompositeOperation='screen';craftGlow(c,x,y,size*(n<10?9:5.7),'255,191,80',sp?.91:.66+r()*.18);craftGlow(c,x,y,size*2.5,'255,210,115',.83);craftCircle(c,x,y,size*.82,'#ffdf8e');craftCircle(c,x-.35,y-.45,size*.49,'#fff5d4');c.restore()}
  }else if(id==='puzzle'){
    const bg=realImage('photos/puzzle.jpg');if(bg)c.drawImage(bg,0,0,900,540);else craftCloth(c);const art=realImage('photos/puzzle-art.jpg');
    for(let i=0;i<n;i++){let [x,y,path]=pts[i];c.save();c.globalAlpha=i===arriving?fade:1;const dx=i===arriving?(450-x)*(1-fade):0,dy=i===arriving?(15-y)*(1-fade):0;c.translate(dx,dy);c.shadowColor='#24190980';c.shadowBlur=2.4;c.shadowOffsetY=1.5;c.fillStyle='#9d8665';c.fill(path);c.shadowColor='transparent';
@@ -197,4 +184,4 @@ function startFireflyIdle(){
  fireflyRAF=requestAnimationFrame(frame);
 }
 function animateNewWorld(){stopFireflyIdle();if(matchMedia('(prefers-reduced-motion: reduce)').matches||activePage!=='home')return;cancelAnimationFrame(animFrame);let list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),idx=list.findIndex(r=>r.date===selected),t0=performance.now(),id=theme().id;function frame(now){if(theme().id!==id||activePage!=='home')return;let f=Math.min(1,(now-t0)/850);renderNewWorld($('scene'),id,list.length,specialIndices(list),difficultIndices(list),idx,1-Math.pow(1-f,3));if(f<1)animFrame=requestAnimationFrame(frame);else{animFrame=0;drawWorld()}}animFrame=requestAnimationFrame(frame)}
-function newWorldClick(e){const id=theme().id;if(!NEW_WORLDS.has(id)||!records.length)return;let rect=$('scene').getBoundingClientRect(),[zoom,cx,cy]=craftView(id,records.length),x=((e.clientX-rect.left)*900/rect.width-450)/zoom+cx,y=((e.clientY-rect.top)*540/rect.height-270)/zoom+cy,list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),best=-1,dist=24;for(let i=0;i<list.length;i++){let p=craftPts[id][i],d=Math.hypot(x-p[0],y-p[1]);if(d<dist){dist=d;best=i}}if(id==='puzzle'){const ctx=$('scene').getContext('2d');ctx.save();ctx.resetTransform();for(let i=list.length-1;i>=0;i--){if(ctx.isPointInPath(craftPts.puzzle[i][2],x,y)){best=i;break}}ctx.restore()}if(best>=0)openMemory(list[best])}
+function newWorldClick(e){const id=theme().id;if(!NEW_WORLDS.has(id)||!records.length)return;if(id==='garland'){const list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),hit=lightHit(id,e,list.length);if(hit>=0)openMemory(list[hit]);return}let rect=$('scene').getBoundingClientRect(),[zoom,cx,cy]=craftView(id,records.length),x=((e.clientX-rect.left)*900/rect.width-450)/zoom+cx,y=((e.clientY-rect.top)*540/rect.height-270)/zoom+cy,list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),best=-1,dist=24;for(let i=0;i<list.length;i++){let p=craftPts[id][i],d=Math.hypot(x-p[0],y-p[1]);if(d<dist){dist=d;best=i}}if(id==='puzzle'){const ctx=$('scene').getContext('2d');ctx.save();ctx.resetTransform();for(let i=list.length-1;i>=0;i--){if(ctx.isPointInPath(craftPts.puzzle[i][2],x,y)){best=i;break}}ctx.restore()}if(best>=0)openMemory(list[best])}
