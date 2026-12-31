@@ -17,7 +17,7 @@ function reminderSchedule(time,now=new Date()){
  const count=1+Math.round((Date.UTC(2027,11,31)-Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()))/86400000);
  return{date,end,count,start:calendarStamp(date),finish:calendarStamp(end),time,rule:'RRULE:FREQ=DAILY;COUNT='+count};
 }
-function reminderDescription(){return 'Открой свою Копилку мгновений: '+REMINDER_URL}
+function reminderDescription(){return 'Открой свой дневник «Мой 2027»: '+REMINDER_URL}
 function icsEscape(s){return s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,')}
 function foldCalendarLine(line){
  const enc=new TextEncoder();let chunks=[],part='',length=0;
@@ -44,6 +44,6 @@ function showReminderOptions(value){
  if(!schedule){toast('2027 год уже закончился.');return}
  $('reminderDialogTime').textContent='Каждый день в '+schedule.time;
  $('googleReminder').href=googleReminderURL(schedule);
- $('calendarFile').onclick=async()=>{if(!(await saveFile(new Blob([reminderICS(schedule)],{type:'text/calendar;charset=utf-8'}),'Копилка-мгновений-2027.ics')))return;toast('Файл готов. Добавь его в свой календарь.')};
+ $('calendarFile').onclick=async()=>{if(!(await saveFile(new Blob([reminderICS(schedule)],{type:'text/calendar;charset=utf-8'}),'Мой-2027.ics')))return;toast('Файл готов. Добавь его в свой календарь.')};
  $('reminderDialog').showModal();
 }

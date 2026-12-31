@@ -5,7 +5,7 @@ const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platfor
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isPhone=()=>isIOS()||/Android/.test(navigator.userAgent);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;renderInstall()});
-window.addEventListener('appinstalled',()=>{installPrompt=null;$('installSetting').hidden=true;if($('installDialog').open)$('installDialog').close();toast('Копилка появилась на главном экране')});
+window.addEventListener('appinstalled',()=>{installPrompt=null;$('installSetting').hidden=true;if($('installDialog').open)$('installDialog').close();toast('«Мой 2027» уже на главном экране')});
 function renderInstall(){
   $('installSetting').hidden=isInstalled()||!(isPhone()||installPrompt);
   const ios=isIOS(),steps=ios

@@ -8,7 +8,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   const html=await page.clone().text(),files=[...html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css)\?v=\d+)"/g)].map(m=>m[1]);
   const shell=await caches.open(SHELL);
   await shell.put('./',page);
-  await shell.addAll([...files,'manifest.json','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'].map(u=>new Request(u,{cache:'reload'})));
+  await shell.addAll([...files,'manifest.json','icons/gift-192.png','icons/gift-512.png','icons/gift-touch.png'].map(u=>new Request(u,{cache:'reload'})));
   await (await caches.open(PHOTOS)).addAll(FIRST_PHOTOS);
   await self.skipWaiting()
 })()));
