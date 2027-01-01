@@ -6,14 +6,14 @@
 const FILL_WORLDS=new Set(['jarbow','jewels','ocean']);
 const fillRng=seed=>{let s=seed;return()=>(s=s*48271%2147483647)/2147483647};
 const fillClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const FILL_PHOTO={jarbow:'photos/jarbow-photo-early.webp'};
+const FILL_PHOTO={jarbow:'photos/jarbow-wine.webp'};
 
 const FILL_JARBOW=(()=>{const r=fillRng(41027),per=11;let last=-1;return Array.from({length:365},(_,i)=>{
  const layer=Math.floor(i/per),k=(i%per*4+5)%per,u=(k+.5)/per*2-1,half=layer<2?90:layer>30?92:108,w=(i<6?84:64)+r()*14;let kind=Math.floor(r()*7);if(kind===last)kind=(kind+3)%7;last=kind;
  return{x:i?452+u*half+(r()-.5)*12:452,y:(i?424:420)-layer*7.35-(k%2?8:-2)+(r()-.5)*9-(layer<3?u*u*10:0)-(layer>28?(1-u*u)*(layer-28)*2:0),w,a:(r()-.5)*1.5,flip:r()<.5?1:0,z:-layer+r()*9+(r()<.17?60:0),kind:i?kind:2,note:r()<.3?1:0}
 })})();
 // Matte paper: blush, pink, rose, coral, red, crimson and burgundy.
-const HEART_PAPER=[['#f8cdcb','#eeb2b3'],['#f3a9ad','#e58d95'],['#ea7f86','#d9626d'],['#ef8f82','#dd6f66'],['#d4404c','#b92b3a'],['#b3202f','#921524'],['#7a1f33','#5c1324']];
+const HEART_PAPER=[['#fbeae3','#f0d3ca'],['#f4cfcc','#e6b3b3'],['#e3a3a8','#cf848d'],['#f7ddd5','#eac3ba'],['#b9485a','#9d3246'],['#982a40','#7b1b2f'],['#6f1a2e','#531020']];
 function fillHeart(kind,note,special){
  const key='heart'+(special?'gold':kind)+note;if(fillSprites.has(key))return fillSprites.get(key);
  const W=240,H=228,pad=30,s=document.createElement('canvas'),t=document.createElement('canvas');t.width=W;t.height=H;const c=t.getContext('2d'),[a,b]=special?['#f6dfa4','#d9ae5b']:HEART_PAPER[kind],r=fillRng(kind*91+note*17+5);
@@ -46,7 +46,7 @@ function fillClip(c){
 }
 function fillEmpty(c,id){
  const im=realImage(FILL_PHOTO[id]);if(!im){c.fillStyle='#d4c2aa';c.fillRect(0,0,900,540);return}
- c.drawImage(im,2,2,im.naturalWidth/2-4,im.naturalHeight/2-4,0,0,900,540);
+ c.drawImage(im,0,0,900,540);
 }
 function fillPaint(canvas,id,n,specials=null,skip=-1,time=null){
  const c=canvas.getContext('2d');n=fillClamp(Math.floor(n)||0,0,365);

@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), els=sel=>Array.from(document.querySelectorAll(sel));
 const THEMES=[
 {id:'jar',title:'Моя баночка радостей',desc:'Свёртки с хорошими моментами',item:'свёртки'},
-{id:'jarbow',title:'Моя баночка с бантиком',desc:'Розовая лента и сердечки с хорошими моментами',item:'сердечки'},
+{id:'jarbow',title:'Моя баночка с бантиком',desc:'Винная лента и сердечки с хорошими моментами',item:'сердечки'},
 {id:'sea',title:'Моя лунная дорожка',desc:'Серебристый отблеск за каждое мгновение',item:'отблески'},
 {id:'garden',title:'Мой цветущий сад',desc:'Цветок за цветком',item:'цветы'},
 {id:'roseGarden',title:'Мой сад роз',desc:'Каждое мгновение помогает саду расцвести',item:'розы'},
