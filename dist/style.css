@@ -580,3 +580,15 @@ html[data-season] .cal-day.special::after{color:#b98a14}
 }
 #memories .calendar-card{margin:0 auto 22px}#memories .welcome h1{margin:0}
 @media(max-width:760px){#memories .welcome{display:block;margin-bottom:16px}#memories .welcome h1{font-size:27px;margin:0 0 12px}#memories .page-actions{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;margin:0}#memories .page-actions .quiet-button{width:100%;margin:0;padding:10px 8px;white-space:nowrap;font-size:14px}#memories .calendar-legend{flex-direction:row;flex-wrap:wrap;gap:8px 18px;justify-content:flex-start;margin-top:14px}}
+
+/* Installing and sharing the app */
+.install-steps{list-style:none;padding:6px 14px;gap:0}.install-steps li{display:flex;align-items:center;gap:13px;padding:11px 0;font-size:16px;line-height:1.38}.install-steps li+li{border-top:1px solid var(--line)}
+.install-pic{flex:0 0 42px;height:42px;border-radius:12px;background:#fffdf8;color:#2f6188;display:grid;place-items:center;box-shadow:0 1px 5px #3642372a}.install-pic svg{width:25px;height:25px}
+.install-dialog .primary,.install-dialog .quiet-button{width:100%;min-height:50px;margin-bottom:8px}.install-out{display:flex;align-items:center;justify-content:center;text-decoration:none}.install-out[hidden],.install-steps[hidden]{display:none}
+.install-dialog .fine{font-size:14px;line-height:1.45}
+.install-bar{display:flex;align-items:center;margin:0 0 12px;background:#2f6188;color:#fff;border-radius:14px;overflow:hidden}.install-bar[hidden]{display:none}.install-bar button{background:none;border:0;color:inherit;font:inherit;min-height:50px}
+#installBarOpen{flex:1;display:flex;align-items:center;gap:11px;padding:8px 12px;font-weight:600;font-size:15.5px;text-align:left}#installBarOpen img{border-radius:9px}#installBarClose{width:48px;font-size:23px}
+footer .share-app{display:block;margin:0 auto 18px;min-height:46px;padding:0 22px}
+#giftOpening .gift-words .gift-own{font-weight:600;color:#263b42}
+.install-dialog .install-icon{width:68px;height:68px;margin-bottom:10px}.install-dialog .onboard-intro{margin-bottom:16px}.install-dialog h2{font-size:26px}
+@media(max-width:760px){#home>.install-bar{order:2;margin:14px 0 2px}}#home>.install-bar[hidden]{display:none!important}

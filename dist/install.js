@@ -5,17 +5,56 @@ const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platfor
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isPhone=()=>isIOS()||/Android/.test(navigator.userAgent);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;renderInstall()});
-window.addEventListener('appinstalled',()=>{installPrompt=null;$('installSetting').hidden=true;if($('installDialog').open)$('installDialog').close();toast('«Мой 2027» уже на главном экране')});
+window.addEventListener('appinstalled',()=>{installPrompt=null;$('installSetting').hidden=$('installBar').hidden=true;if($('installDialog').open)$('installDialog').close();toast('«Мой 2027» уже на главном экране')});
+// Instagram, Telegram and other apps show links in a window of their own, where nothing can be installed.
+function inAppBrowser(){
+  const ua=navigator.userAgent;if(isInstalled())return'';
+  if(/Instagram/.test(ua))return'Instagram';
+  if(/Telegram/.test(ua)||window.TelegramWebview||window.TelegramWebviewProxy)return'Telegram';
+  if(/FBAN|FBAV|FB_IAB/.test(ua))return'Facebook';
+  if(/TikTok|musical_ly|BytedanceWebview/.test(ua))return'TikTok';
+  if(/VKAndroidApp|VKClient|Snapchat|Pinterest|Line\/|MicroMessenger|; wv\)/.test(ua)||(isIOS()&&!/Safari\//.test(ua)))return'другого приложения';
+  return'';
+}
+const INSTALL_ICONS={
+  dots:'<circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/>',
+  menu:'<circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/>',
+  share:'<path d="M12 15V3.5M8 7l4-4 4 4M8 10.5H6v10h12v-10h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  plus:'<path d="M12 8v8M8 12h8M6.5 3.5h11a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  globe:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  done:'<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'};
+function installSteps(){
+  const ua=navigator.userAgent,ios=isIOS();
+  if(inAppBrowser())return[['dots','Нажми три точки в углу экрана'],['globe','Выбери «Открыть в браузере»'],['done','Открой подарок и установи']];
+  if(!ios)return[['menu','Открой меню браузера'],['plus','Выбери «Установить» или «Добавить на главный экран»'],['done','Открой копилку с иконки']];
+  const add=['plus','Выбери «На экран „Домой“»'],end=['done','Нажми «Добавить»'];
+  if(/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua))return[['share','Нажми «Поделиться»'],add,end];
+  // Since version 26 Safari keeps "Share" inside the menu with three dots.
+  return+(/Version\/(\d+)/.exec(ua)||[])[1]>=26?[['dots','Нажми три точки, затем «Поделиться»'],add,end]:[['share','Нажми «Поделиться» внизу экрана'],add,end];
+}
 function renderInstall(){
+  const away=inAppBrowser(),android=!isIOS();
   $('installSetting').hidden=isInstalled()||!(isPhone()||installPrompt);
-  const ios=isIOS(),steps=ios
-    ?['Нажми «Поделиться» — квадрат со стрелкой вверх.','Выбери «На экран „Домой“» и нажми «Добавить».','Закрой браузер и открой копилку с новой иконки.']
-    :['Открой меню браузера — три точки.','Выбери «Установить приложение» или «Добавить на главный экран».','Открой копилку с новой иконки.'];
-  $('installSteps').replaceChildren(...steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
-  $('installSteps').hidden=!!installPrompt;$('installNow').hidden=!installPrompt;
-  $('installHint').textContent=ios
-    ?'Начинай вести записи уже с иконки: в браузере и в приложении они хранятся отдельно. Если ссылка открылась внутри Telegram, WhatsApp или Instagram, сначала открой её в Safari.'
-    :'Если ссылка открылась внутри Telegram, WhatsApp или Instagram, сначала открой её в Chrome.';
+  $('installBar').hidden=isInstalled()||!isPhone()||!!prefs.installBarClosed;
+  $('installTitle').textContent=away?'Сначала открой копилку в браузере':'Установи свою копилку на телефон';
+  $('installIntro').textContent=away?'Сейчас она открыта внутри '+away+', а отсюда установить её нельзя.':installPrompt?'Одно нажатие, и готово.':isIOS()?'На iPhone это делается через меню браузера.':'Это делается через меню браузера.';
+  $('installSteps').replaceChildren(...installSteps().map(([icon,t])=>{const li=document.createElement('li'),i=document.createElement('span'),p=document.createElement('span');i.className='install-pic';i.setAttribute('aria-hidden','true');i.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor">'+INSTALL_ICONS[icon]+'</svg>';p.textContent=t;li.append(i,p);return li}));
+  $('installSteps').hidden=!away&&!!installPrompt;$('installNow').hidden=!!away||!installPrompt;
+  $('installOut').hidden=!away||!android;$('installCopy').hidden=!away;
+  if(away&&android)$('installOut').href='intent://'+location.host+location.pathname+'?gift#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(appLink())+';end';
+  $('installHint').textContent=away?'Записи начинай уже в браузере: отсюда они не перейдут.':isIOS()?'Нет такого пункта? Пролистай список вниз или нажми «Ещё». Потом открой копилку с иконки и веди записи там.':'';
+  $('installHint').hidden=!$('installHint').textContent;
+  $('installLater').textContent=away?'Просто посмотреть':'Продолжить в браузере';
+}
+const appLink=()=>new URL('./?gift',location.href).href;
+async function copyAppLink(){
+  try{await navigator.clipboard.writeText(appLink())}
+  catch{const t=document.createElement('textarea'),box=document.querySelector('dialog[open]')||document.body;t.value=appLink();t.readOnly=true;t.style.cssText='position:fixed;opacity:0';box.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){toast(appLink());return false}}
+  toast('Ссылка скопирована');return true;
+}
+async function shareApp(){
+  if(navigator.share){try{await navigator.share({title:'Копилка на 2027 год',text:'Копилка на 2027 год: записывай, чем запомнился каждый день. Она у каждого своя, записи видишь только ты.',url:appLink()});return}catch(e){if(e.name==='AbortError')return}}
+  await copyAppLink();
 }
 function openInstall(){renderInstall();$('installDialog').showModal()}
 // First visit on a phone: install first, then introduce the diary.
@@ -24,7 +63,10 @@ function offerInstall(next){
   $('installDialog').addEventListener('close',next,{once:true});openInstall()
 }
 function wireInstall(){
-  renderInstall();$('installOpen').onclick=openInstall;
+  renderInstall();$('installOpen').onclick=$('installBarOpen').onclick=openInstall;
+  $('installBarClose').onclick=()=>{prefs.installBarClosed=true;persist();renderInstall()};
+  $('installCopy').onclick=async()=>{if(await copyAppLink())$('installCopy').textContent='Ссылка скопирована ✓'};
+  for(const id of ['shareApp','shareAppFooter'])$(id).onclick=shareApp;
   $('installNow').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;p.prompt();await p.userChoice.catch(()=>{});renderInstall();if($('installDialog').open)$('installDialog').close()};
   if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})
 }
