@@ -16,7 +16,6 @@ function mandalaRefresh(){
  setTimeout(()=>{if(typeof ready!=='undefined'&&ready){
    if(theme().id==='mandala')drawWorld();
    if($('worldDialog').open){refreshWorldChoices();renderDesignPreview()}
-   if($('growthDialog')?.open&&theme().id==='mandala')growthRender($('growthRange').value);
    if($('shareDialog').open&&theme().id==='mandala')scheduleShare();
  }},0)
 }

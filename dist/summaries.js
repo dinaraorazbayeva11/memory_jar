@@ -9,7 +9,8 @@ const summaryRecords=p=>records.filter(r=>p==='year'||r.date.slice(5,7)===p).sor
 function countWord(n,one,few,many){return n+' '+(n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many)}
 function renderSummary(){
   const p=summaryPeriod(),list=summaryRecords(p),saved=prefs.summaries?.[p]||'',card=$('summaryCard');
-  card.hidden=!!$('search').value.trim()||(!list.length&&!saved);if(card.hidden)return;
+  card.hidden=!!$('search').value.trim()||(!list.length&&!saved);if(card.hidden){$('summaryJump').hidden=true;return}
+  $('summaryJump').hidden=list.length<7;$('summaryJump').textContent='К итогам '+summaryName(p)+' ↓';
   const special=list.filter(r=>r.special).length,photos=list.reduce((s,r)=>s+r.files.filter(f=>f.kind==='photo').length,0);
   $('summaryTitle').textContent='Итоги '+summaryName(p);
   $('summaryStats').replaceChildren(...[momentsLabel(list.length),special&&countWord(special,'особенный день','особенных дня','особенных дней'),photos&&countWord(photos,'фотография','фотографии','фотографий')].filter(Boolean).map(t=>{const s=document.createElement('span');s.textContent=t;return s}));
@@ -43,4 +44,4 @@ function mergeSummaries(from){
   const ok=Object.entries(from?.summaries||{}).filter(([k,v])=>/^(year|0[1-9]|1[0-2])$/.test(k)&&typeof v==='string').map(([k,v])=>[k,v.slice(0,6000)]);
   if(ok.length){prefs.summaries={...Object.fromEntries(ok),...prefs.summaries};persist()}
 }
-function wireSummaries(){$('summaryOpen').onclick=openSummary;$('summaryCopy').onclick=copySummaryRequest;$('summarySave').onclick=saveSummary}
+function wireSummaries(){$('summaryJump').onclick=()=>$('summaryCard').scrollIntoView({behavior:'smooth',block:'center'});$('summaryOpen').onclick=openSummary;$('summaryCopy').onclick=copySummaryRequest;$('summarySave').onclick=saveSummary}

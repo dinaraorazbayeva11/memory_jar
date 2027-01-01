@@ -5,7 +5,7 @@ const realImages=new Map();
 let realRefresh=0;
 // Top-level calls while scripts load must not download worlds nobody has chosen.
 let realImagesLive=false;
-function realImage(src){if(!realImagesLive)return null;if(!realImages.has(src)){let im=new Image();im.onload=()=>{clearTimeout(realRefresh);realRefresh=setTimeout(()=>{if(typeof ready!=='undefined'&&ready){drawWorld();if($('worldDialog').open){refreshWorldChoices();renderDesignPreview()}if($('growthDialog')?.open)growthRender($('growthRange').value);if($('shareDialog').open)scheduleShare()}},100)};im.src=src;realImages.set(src,im)}let im=realImages.get(src);return im.complete&&im.naturalWidth?im:null}
+function realImage(src){if(!realImagesLive)return null;if(!realImages.has(src)){let im=new Image();im.onload=()=>{clearTimeout(realRefresh);realRefresh=setTimeout(()=>{if(typeof ready!=='undefined'&&ready){drawWorld();if($('worldDialog').open){refreshWorldChoices();renderDesignPreview()}if($('shareDialog').open)scheduleShare()}},100)};im.src=src;realImages.set(src,im)}let im=realImages.get(src);return im.complete&&im.naturalWidth?im:null}
 // Images load on demand via realImage().
 function realSceneReady(id,d){return !!(REAL_WORLDS[id]&&realImage(REAL_WORLDS[id])&&(!d?.photo||['stars','sea','garden','mountain','tree'].includes(id)))}
 function realPointSet(seed,x,y,w,h){let rng=artRand(seed),out=[];for(let i=0;i<365;i++){let best=null,score=-1;for(let j=0;j<5;j++){let point=[x+rng()*w,y+rng()*h],score2=out.length?Math.min(...out.map(p=>(p[0]-point[0])**2+(p[1]-point[1])**2)):1;if(score2>score){score=score2;best=point}}out.push(best)}return out}

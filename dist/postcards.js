@@ -5,7 +5,7 @@ const postcardPaperRef='photos/postcards-paper-reference.png';
 REAL_WORLDS.postcards=postcardBackground;
 realImage(postcardBackground);realImage(postcardAtlas);realImage(postcardPaperRef);
 const postcardMonths=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const postcardTones=['#9caec0','#b8a2a1','#a9b79a','#a5bca2','#b6a1be','#a6b7a1','#c69f8d','#c7b079','#bc99a5','#c69772','#b9a197','#8fa390'];
+const postcardTones=['#8fb8da','#b5a6cf','#a5cf9c','#b8d977','#c69ade','#86b4e0','#ea8a7c','#e8c45e','#dc93b8','#e58e45','#cf6a4a','#7fae94'];
 const pcW=420,pcH=270;
 function postcardDate(day){const d=new Date(Date.UTC(2027,0,Math.min(365,Math.max(1,day||1))));return{day:d.getUTCDate(),month:d.getUTCMonth()}}
 function postcardOrd(rec){return Math.round((Date.parse(rec.date)-Date.UTC(2027,0,1))/86400000)+1}
@@ -59,18 +59,21 @@ function postcardFace(c,day,special,detail=true,depth=0){
  c.fillStyle='#77624448';c.fillRect(pcW-1.4,0,1.4,pcH);
  const art=postcardPrint(dt.month);
  if(art&&detail){
-   const k=166+rng()*12,dx=14+(rng()-.5)*7,dy=10+(rng()-.5)*6;
-   c.save();c.globalCompositeOperation='multiply';c.globalAlpha=.89;c.drawImage(art,dx,dy,k,k);c.restore();
- }else if(art){
+   const k=222+rng()*8,dx=6+(rng()-.5)*5,dy=8+(rng()-.5)*5,wash=c.createRadialGradient(118,120,10,118,120,210);
+   wash.addColorStop(0,postcardTones[dt.month]+'66');wash.addColorStop(1,postcardTones[dt.month]+'12');c.fillStyle=wash;c.fillRect(0,0,pcW,pcH);
+   c.save();c.globalCompositeOperation='multiply';c.drawImage(art,dx,dy,k,k);c.globalCompositeOperation='source-over';c.globalAlpha=.55;c.drawImage(art,dx,dy,k,k);c.restore();
+   c.strokeStyle=postcardTones[dt.month]+'cc';c.lineWidth=2;c.strokeRect(9,9,pcW-18,pcH-18);
+ }else{c.fillStyle=postcardTones[dt.month]+'a6';c.fillRect(0,0,pcW,pcH)}
+ if(art&&!detail){
    // A small hint of the illustration at the exposed top edge.
-   c.save();c.globalAlpha=.52;c.globalCompositeOperation='multiply';
+   c.save();c.globalAlpha=.8;c.globalCompositeOperation='multiply';
    c.drawImage(art,32+(day%4)*28,5,104,104);c.restore();
  }
  if(detail){
    c.fillStyle='#6a5a48';c.textAlign='center';c.textBaseline='middle';
-   c.font='500 26px Georgia, serif';c.fillText(dt.day+' '+postcardMonths[dt.month],301,66,181);
-   c.fillStyle='#83715a';c.font='16px Georgia, serif';c.fillText('2027',301,94);
-   if(special){c.fillStyle='#a07d37';c.font='19px Georgia, serif';c.fillText('✧',301,120)}
+   c.font='500 58px Georgia, serif';c.fillText(String(dt.day),318,104);c.font='italic 25px Georgia, serif';c.fillText(postcardMonths[dt.month],318,150,160);
+   c.fillStyle='#83715a';c.font='17px Georgia, serif';c.fillText('2027',318,182);
+   if(special){c.fillStyle='#a07d37';c.font='19px Georgia, serif';c.fillText('✧',318,212)}
  }
  if(special){c.fillStyle='#c6a56b93';c.fillRect(1,1,pcW-2,2.8)}
  c.restore();

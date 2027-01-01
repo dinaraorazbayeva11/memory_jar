@@ -1,7 +1,7 @@
 "use strict";
 /* The New Year gift: a wrapped box on the very first visit, then the greeting.
    index.html adds the class "gift-first" before anything is painted, so a friend
-   never sees the diary behind the box. The home page button shows it again. */
+   never sees the diary behind the box. It is opened once; a ?gift link shows it again. */
 let giftClosed=null,giftTimer=0;
 const giftBehind=()=>[...document.body.children].filter(e=>e.id!=='giftOpening'&&e.tagName!=='SCRIPT');
 function giftBits(box,count,make){box.replaceChildren(...Array.from({length:count},(_,i)=>{const s=document.createElement('i');for(const [k,v] of Object.entries(make(i)))s.style.setProperty(k,v);return s}))}
@@ -23,7 +23,7 @@ function closeGift(){
   clearTimeout(giftTimer);g.classList.add('leaving');giftBehind().forEach(e=>e.inert=false);
   if(!prefs.giftSeen){prefs.giftSeen=true;persist()}
   if(location.search)history.replaceState(null,'',location.pathname);
-  setTimeout(()=>{root.classList.remove('gift-open','gift-first');g.classList.remove('opening','opened','leaving');$('giftSnow').replaceChildren();$('giftSparks').replaceChildren();const next=giftClosed;giftClosed=null;if(next)next();else $('giftAgain').focus({preventScroll:true});setTimeout(offerTrialCleanup,500)},380);
+  setTimeout(()=>{root.classList.remove('gift-open','gift-first');g.classList.remove('opening','opened','leaving');$('giftSnow').replaceChildren();$('giftSparks').replaceChildren();const next=giftClosed;giftClosed=null;if(next)next();setTimeout(offerTrialCleanup,500)},380);
 }
 // A link ending in ?gift shows the box to everybody, also to those
 // who have a diary. On Android such a link opens the installed app itself.
@@ -34,6 +34,6 @@ function firstGift(){
   return new Promise(showGift);
 }
 function wireGift(){
-  $('giftBox').onclick=openGiftBox;$('giftEnter').onclick=closeGift;$('giftAgain').onclick=()=>showGift();
+  $('giftBox').onclick=openGiftBox;$('giftEnter').onclick=closeGift;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('gift-open')&&!document.documentElement.classList.contains('gift-first'))closeGift()});
 }
