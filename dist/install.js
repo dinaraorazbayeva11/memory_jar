@@ -1,10 +1,10 @@
 "use strict";
 /* Installing the diary as a phone app, and working without a connection. */
-let installPrompt=null;
+let installPrompt=null,installWait=0,installHelp=false;
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isPhone=()=>isIOS()||/Android/.test(navigator.userAgent);
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;renderInstall()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;clearTimeout(installWait);const tapped=installWait&&navigator.userActivation?.isActive;installWait=0;installHelp=false;renderInstall();if(tapped)askInstall()});
 window.addEventListener('appinstalled',()=>{installPrompt=null;$('installSetting').hidden=$('installBar').hidden=true;if($('installDialog').open)$('installDialog').close();toast('«Мой 2027» уже на главном экране')});
 // Instagram, Telegram and other apps show links in a window of their own, where nothing can be installed.
 function inAppBrowser(){
@@ -25,7 +25,7 @@ const INSTALL_ICONS={
   done:'<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'};
 function installSteps(){
   const ua=navigator.userAgent,ios=isIOS();
-  if(inAppBrowser())return[['dots','Нажми три точки в углу экрана'],['globe','Выбери «Открыть в браузере»'],['done','Открой подарок и установи']];
+  if(inAppBrowser())return[[ios?'dots':'menu','Нажми три точки справа вверху'],['globe','Выбери «Открыть в браузере»'],['done','Дальше копилка подскажет, что нажать']];
   if(!ios)return[['menu','Открой меню браузера'],['plus','Выбери «Установить» или «Добавить на главный экран»'],['done','Открой копилку с иконки']];
   const add=['plus','Пролистай список вниз и выбери «На экран „Домой“»'],end=['done','Нажми «Добавить» справа вверху'];
   if(/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua))return[['share','Нажми «Поделиться»'],add,end];
@@ -41,35 +41,51 @@ function safariPicture(){
     :head+'<path d="M38 34l-8 8 8 8M88 34l8 8-8 8" fill="none" stroke="#7b8a93" stroke-width="2.2" stroke-linecap="round"/>'+icon('share',160,42)+ring(160,42)+'<path d="M218 33h18v18h-18zM274 33h14v14h-14zM280 38h14v14h-14z" fill="none" stroke="#7b8a93" stroke-width="2"/></svg>';
 }
 function renderInstall(){
-  const away=inAppBrowser(),android=!isIOS();
+  const away=inAppBrowser(),android=!isIOS(),
+    // One button is enough; the steps appear only if it did not work. Safari has no such button.
+    steps=(!android&&!away)||installHelp||(!away&&!('onbeforeinstallprompt' in window));
   $('installSetting').hidden=isInstalled()||!(isPhone()||installPrompt);
-  $('installBar').hidden=isInstalled()||!isPhone()||!!prefs.installBarClosed;
-  $('installTitle').textContent=away?'Сначала открой копилку в браузере':'Установи свою копилку на телефон';
-  $('installIntro').textContent=away?'Сейчас она открыта внутри '+away+', а отсюда установить её нельзя.':installPrompt?'Одно нажатие, и готово.':isIOS()?'На iPhone это делается через меню браузера.':'Это делается через меню браузера.';
+  $('installBar').hidden=isInstalled()||!(isPhone()||installPrompt)||!!prefs.installBarClosed;
+  $('installTitle').textContent='Установи приложение'+(isPhone()?' на телефон':'');
+  $('installIntro').textContent=!android&&!away?'На iPhone приложение добавляют так:':steps?away?'Не открылось? Сделай так:':'Добавь копилку через меню:':away?'Нажми кнопку. Откроется '+(android?'Chrome, там ещё раз нажми «Установить».':'Safari, там будет показано, куда нажать.'):installWait?'Готовлю установку, это несколько секунд.':'Одно нажатие, и копилка появится среди твоих приложений.';
   $('installSteps').replaceChildren(...installSteps().map(([icon,t])=>{const li=document.createElement('li'),i=document.createElement('span'),p=document.createElement('span');i.className='install-pic';i.setAttribute('aria-hidden','true');i.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor">'+INSTALL_ICONS[icon]+'</svg>';p.textContent=t;li.append(i,p);return li}));
   $('installPicture').innerHTML=safariPicture();$('installPicture').hidden=!$('installPicture').innerHTML;$('installDialog').querySelector('.install-icon').hidden=!$('installPicture').hidden;
   $('installKeep').hidden=!!away||!isIOS()||!records.length;
-  $('installSteps').hidden=!away&&!!installPrompt;$('installNow').hidden=!!away||!installPrompt;
-  $('installOut').hidden=!away||!android;$('installCopy').hidden=!away;
-  if(away&&android)$('installOut').href='intent://'+location.host+location.pathname+'?gift#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(appLink())+';end';
-  $('installHint').textContent=away?'Записи начинай уже в браузере: отсюда они не перейдут.':isIOS()?records.length?'Записи из браузера сами не перейдут. Сохрани их в файл, а в приложении нажми «Перенести записи».':'Панели не видно? Коснись адреса сайта. Нет пункта «На экран „Домой“»? Нажми «Ещё» в конце списка.':'';
+  $('installSteps').hidden=!steps||(!away&&!!installPrompt);$('installNow').hidden=!!away||!android&&!installPrompt||steps&&!installPrompt;$('installNow').disabled=!!installWait;$('installNow').textContent=installWait?'Минутку…':'Установить';
+  $('installOut').hidden=!away;$('installCopy').hidden=!away||!steps;
+  if(away&&android)$('installOut').href='intent://'+location.host+location.pathname+'?install#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(appLink('install'))+';end';
+  // Opens Safari from inside other apps on recent iPhones; where it does nothing, the steps come up.
+  if(away&&!android)$('installOut').href='x-safari-'+appLink('install');
+  $('installHint').textContent=away?records.length?'Записи, сделанные здесь, в приложение не перейдут. Их нужно будет добавить заново.':'':isIOS()?records.length?'Записи из браузера сами не перейдут. Сохрани их в файл, а в приложении нажми «Перенести записи».':'Панели не видно? Коснись адреса сайта. Нет пункта «На экран „Домой“»? Нажми «Ещё» в конце списка.':steps&&!installPrompt?'Может быть, копилка уже установлена: поищи иконку с подарком на телефоне.':'';
   $('installHint').hidden=!$('installHint').textContent;
-  $('installLater').textContent=away?'Просто посмотреть':'Продолжить в браузере';
+  $('installLater').textContent='Пока без установки';
 }
-const appLink=()=>new URL('./?gift',location.href).href;
-async function copyAppLink(){
-  try{await navigator.clipboard.writeText(appLink())}
-  catch{const t=document.createElement('textarea'),box=document.querySelector('dialog[open]')||document.body;t.value=appLink();t.readOnly=true;t.style.cssText='position:fixed;opacity:0';box.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){toast(appLink());return false}}
+const appLink=(kind='gift')=>new URL('./?'+kind,location.href).href;
+async function copyAppLink(kind){
+  try{await navigator.clipboard.writeText(appLink(kind))}
+  catch{const t=document.createElement('textarea'),box=document.querySelector('dialog[open]')||document.body;t.value=appLink(kind);t.readOnly=true;t.style.cssText='position:fixed;opacity:0';box.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){toast(appLink(kind));return false}}
   toast('Ссылка скопирована');return true;
 }
 async function shareApp(){
   if(navigator.share){try{await navigator.share({title:'Копилка на 2027 год',text:'Копилка на 2027 год: записывай, чем запомнился каждый день. Она у каждого своя, записи видишь только ты.',url:appLink()});return}catch(e){if(e.name==='AbortError')return}}
   await copyAppLink();
 }
-function openInstall(){renderInstall();$('installDialog').showModal();$('installDialog').scrollTop=0}
+// The phone asks "Install?" itself. If it is not ready yet, wait a little, then show the menu way.
+async function askInstall(){
+  const p=installPrompt;
+  if(!p){installWait=setTimeout(()=>{installWait=0;installHelp=true;renderInstall()},6000);renderInstall();return}
+  installPrompt=null;let choice=null;try{p.prompt();choice=await p.userChoice}catch{}
+  renderInstall();if(choice?.outcome==='accepted')toast('Устанавливаю. Иконка с подарком появится на телефоне');
+  if($('installDialog').open)$('installDialog').close();
+}
+function openInstall(){installHelp=false;renderInstall();
+  // "Open in browser" in the menu of Instagram takes this address along, straight to installing.
+  if(inAppBrowser())history.replaceState(null,'','?install');
+$('installDialog').showModal();$('installDialog').scrollTop=0}
 // First visit on a phone: install first, then introduce the diary.
 function offerInstall(next){
   if(isInstalled()||!isPhone()){next();return}
+  if($('installDialog').open)return;
   $('installDialog').addEventListener('close',next,{once:true});openInstall()
 }
 function wireInstall(){
@@ -77,8 +93,9 @@ function wireInstall(){
   $('installBarClose').onclick=()=>{prefs.installBarClosed=true;persist();renderInstall()};
   $('installKeep').onclick=exportBackup;
   $('onboardImport').hidden=!isInstalled();$('onboardImport').onclick=()=>{saveOnboardingFields();$('onboardingDialog').close();finishOnboarding();$('importFile').click()};
-  $('installCopy').onclick=async()=>{if(await copyAppLink())$('installCopy').textContent='Ссылка скопирована ✓'};
+  $('installCopy').onclick=async()=>{if(await copyAppLink('install'))$('installCopy').textContent='Ссылка скопирована ✓'};
   for(const id of ['shareApp','shareAppFooter'])$(id).onclick=shareApp;
-  $('installNow').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;p.prompt();await p.userChoice.catch(()=>{});renderInstall();if($('installDialog').open)$('installDialog').close()};
+  $('installOut').onclick=()=>setTimeout(()=>{if(!document.hidden){installHelp=true;renderInstall()}},2500);
+  $('installNow').onclick=askInstall;
   if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})
 }

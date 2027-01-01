@@ -28,8 +28,11 @@ function closeGift(){
 // A link ending in ?gift shows the box to everybody, also to those
 // who have a diary. On Android such a link opens the installed app itself.
 const giftLink=new URLSearchParams(location.search).has('gift');
+// ?install comes from the gift opened inside Instagram: no second box, straight to installing.
+const installLink=new URLSearchParams(location.search).has('install');
 // Resolves at once for everybody who has already unwrapped the gift.
 function firstGift(){
+  if(installLink){if(!prefs.giftSeen){prefs.giftSeen=true;persist()}if(!inAppBrowser())history.replaceState(null,'',location.pathname)}
   if(!giftLink&&(prefs.onboarded||prefs.giftSeen||isInstalled())){document.documentElement.classList.remove('gift-first');return Promise.resolve()}
   return new Promise(showGift);
 }

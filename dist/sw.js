@@ -1,6 +1,6 @@
 /* Offline support. Bump SHELL together with the ?v= numbers in index.html.
    Bump PHOTOS only when an existing picture is replaced under the same name. */
-const SHELL='memory-jar-shell-87',PHOTOS='memory-jar-photos-1';
+const SHELL='memory-jar-shell-88',PHOTOS='memory-jar-photos-1';
 const FIRST_PHOTOS=['photos/jar-365-empty-5x3.webp','photos/scroll.png','photos/jar-tied-scrolls.webp','photos/mandala-lotus-sections.bin','bucket.jpg','crate.jpg'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const page=await fetch('./',{cache:'reload'});if(!page.ok)throw Error('page');
