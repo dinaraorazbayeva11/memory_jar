@@ -1,7 +1,7 @@
 "use strict";
 // Calendar events are created by the person in their own calendar.
 // No background push, server account or diary content is needed.
-const REMINDER_TITLE='Что хорошего сегодня?';
+const REMINDER_TITLE='Чем запомнился сегодняшний день?';
 function getReminderUrl(){try{if(location&&/^https?:/.test(location.protocol))return location.origin+location.pathname.replace(/index\.html$/,'')}catch{}return 'https://365moments.vercel.app/'}
 const REMINDER_URL=getReminderUrl();
 function validReminderTime(value){return typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value)?value:'20:30'}

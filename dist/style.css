@@ -594,3 +594,4 @@ footer .share-app{display:block;margin:0 auto 18px;min-height:46px;padding:0 22p
 @media(max-width:760px){#home>.install-bar{order:2;margin:14px 0 2px}}#home>.install-bar[hidden]{display:none!important}
 .install-picture{margin:0 0 12px}.install-picture[hidden]{display:none}.install-picture svg{display:block;width:100%;height:auto}
 .install-dialog .install-icon[hidden],#installKeep[hidden]{display:none}#installKeep{margin-bottom:14px}
+.check[hidden]{display:none}
