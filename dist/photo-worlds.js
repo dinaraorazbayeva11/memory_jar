@@ -45,7 +45,7 @@ function photoWorldWarmth(c,id,amount,time=0){
    The jar fills almost all year, and the last memories gather beside it on the table.
    The first thirty memories add a scroll each, later a new step comes every few days.
    Pictures of each step are loaded only when they are needed. */
-const JAR_FULL=330,JAR_STEPS=98,JAR_TABLE=20,JAR_ZOOM=1.4,JAR_MID=327,jarGlassSrc='photos/jar/glass.webp',jarRollSrc='photos/jar/roll.webp';
+const JAR_FULL=330,JAR_STEPS=98,JAR_TABLE=20,JAR_ZOOM=1.4,JAR_MID=327,jarGlassSrc='photos/jar/glass.webp',jarRollSrc='photos/jar/roll.webp',jarTwineSrc='photos/jar/twine.webp';
 // Beige, mint and lilac paper; the colour of the scroll that arrives with each step.
 const JAR_ROLLS=[jarRollSrc,'photos/jar/roll-mint.webp','photos/jar/roll-lilac.webp'],JAR_TINTS='00110020200020001200012000120010020100201002010020100201002010020100201002010020100201002010020100',TABLE_TINTS='01200012000120001200';
 function jarRoll(n){const [a,b]=jarCount(n);return JAR_ROLLS[+(b?TABLE_TINTS[b-1]:JAR_TINTS[a-1])||0]}
@@ -74,10 +74,8 @@ function renderJarScene(c,n){
   c.lineTo(607,440);c.quadraticCurveTo(607,398,640,384);c.closePath();c.clip();
   c.drawImage(pile,590,320,320,420);c.restore();
   if(glass)c.drawImage(glass,590,320,320,420);
-  // The twine hangs outside the glass, so restore it over the scrolls.
-  c.save();c.beginPath();c.moveTo(600,330);c.lineTo(925,330);c.lineTo(925,372);c.lineTo(880,388);c.lineTo(818,384);
-  c.quadraticCurveTo(872,420,911,505);c.lineTo(904,508);c.quadraticCurveTo(862,424,800,384);c.lineTo(600,376);c.closePath();c.clip();
-  c.drawImage(empty,0,0,1500,900);c.restore()
+  // The twine hangs outside the glass, in front of the scrolls.
+  const twine=realImage(jarTwineSrc);if(twine)c.drawImage(twine,590,320,340,200)
  }
  if(heap)c.drawImage(heap,375,520,760,380);
  // Warm evening light over the whole picture.
