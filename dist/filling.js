@@ -6,7 +6,7 @@
 const FILL_WORLDS=new Set(['jarbow','jewels','ocean']);
 const fillRng=seed=>{let s=seed;return()=>(s=s*48271%2147483647)/2147483647};
 const fillClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const FILL_PHOTO={jarbow:'photos/jarbow-green.webp'};
+const FILL_PHOTO={jarbow:'photos/jarbow-champagne.webp'};
 
 // The photographed jar stands a little closer than the one the hearts were laid out for.
 const jarX=x=>452+(x-452)*1.08,jarY=y=>504-(466-y)*1.076;
@@ -15,8 +15,8 @@ const FILL_JARBOW=(()=>{const r=fillRng(41027),per=11;let last=-1;return Array.f
  const x=i?452+u*half+(r()-.5)*12:452,y=(i?424:420)-layer*7.35-(k%2?8:-2)+(r()-.5)*9-(layer<3?u*u*10:0)-(layer>28?(1-u*u)*(layer-28)*2:0);
  return{x:jarX(x),y:jarY(y),w:w*.98,a:(r()-.5)*1.5,flip:r()<.5?1:0,z:-layer+r()*9+(r()<.17?60:0),kind:i?kind:2,note:r()<.3?1:0}
 })})();
-// Matte paper: cream, linen, light olive, sand, moss, deep green and old gold.
-const HEART_PAPER=[['#fffaf0','#efe5d2'],['#f4ead6','#dfcfb2'],['#e6e4cc','#cdcba9'],['#ead7bb','#d2b891'],['#8b9474','#6d7759'],['#4b5a41','#354230'],['#b08d57','#8d6c3c']];
+// Matte paper: blush, pink, rose, coral, red, crimson and burgundy.
+const HEART_PAPER=[['#fbeae3','#f0d3ca'],['#f4cfcc','#e6b3b3'],['#e3a3a8','#cf848d'],['#f7ddd5','#eac3ba'],['#b9485a','#9d3246'],['#982a40','#7b1b2f'],['#6f1a2e','#531020']];
 function fillHeart(kind,note,special){
  const key='heart'+(special?'gold':kind)+note;if(fillSprites.has(key))return fillSprites.get(key);
  const W=240,H=228,pad=30,s=document.createElement('canvas'),t=document.createElement('canvas');t.width=W;t.height=H;const c=t.getContext('2d'),[a,b]=special?['#f6dfa4','#d9ae5b']:HEART_PAPER[kind],r=fillRng(kind*91+note*17+5);
