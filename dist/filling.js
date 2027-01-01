@@ -155,7 +155,7 @@ function arrivalSpots(id,i,n,list){
  const zoomed=([z,cx,cy],x,y,w,h)=>[[.5+(x-cx)*z/w,.5+(y-cy)*z/h]];
  if(STEP_SPOTS[id]){const p=STEP_SPOTS[id][i];return[[p[0]/900,p[1]/540]]}
  if(id==='jarbow'){const p=FILL_JARBOW[i];return[[p.x/900,p.y/540]]}
- if(id==='jar')return zoomed([JAR_ZOOM,450,JAR_MID],jarSlots[i].x*.6,jarSlots[i].y*.6,900,540);
+ if(id==='jar')return[[.5,(435-296*photoWorldStage('jar',i+1)[3])/540]];
  if(id==='roseGarden'){const p=ROSE_LIST[ROSE_EVENTS[i]];return[[p[0]/1500,p[1]/900]]};
  if(id==='eveningTown'||id==='garland')return zoomed(lightView(id,n),...lightCenter(id,i),1500,900);
  if(id==='books'){const b=libraryBooks[i];return zoomed(libraryView(n),b.x+b.w/2,b.bottom-b.h/2,900,540)}
