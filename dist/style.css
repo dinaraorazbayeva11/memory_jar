@@ -592,3 +592,5 @@ footer .share-app{display:block;margin:0 auto 18px;min-height:46px;padding:0 22p
 #giftOpening .gift-words .gift-own{font-weight:600;color:#263b42}
 .install-dialog .install-icon{width:68px;height:68px;margin-bottom:10px}.install-dialog .onboard-intro{margin-bottom:16px}.install-dialog h2{font-size:26px}
 @media(max-width:760px){#home>.install-bar{order:2;margin:14px 0 2px}}#home>.install-bar[hidden]{display:none!important}
+.install-picture{margin:0 0 12px}.install-picture[hidden]{display:none}.install-picture svg{display:block;width:100%;height:auto}
+.install-dialog .install-icon[hidden],#installKeep[hidden]{display:none}#installKeep{margin-bottom:14px}

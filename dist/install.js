@@ -27,10 +27,18 @@ function installSteps(){
   const ua=navigator.userAgent,ios=isIOS();
   if(inAppBrowser())return[['dots','Нажми три точки в углу экрана'],['globe','Выбери «Открыть в браузере»'],['done','Открой подарок и установи']];
   if(!ios)return[['menu','Открой меню браузера'],['plus','Выбери «Установить» или «Добавить на главный экран»'],['done','Открой копилку с иконки']];
-  const add=['plus','Выбери «На экран „Домой“»'],end=['done','Нажми «Добавить»'];
+  const add=['plus','Пролистай список вниз и выбери «На экран „Домой“»'],end=['done','Нажми «Добавить» справа вверху'];
   if(/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua))return[['share','Нажми «Поделиться»'],add,end];
   // Since version 26 Safari keeps "Share" inside the menu with three dots.
-  return+(/Version\/(\d+)/.exec(ua)||[])[1]>=26?[['dots','Нажми три точки, затем «Поделиться»'],add,end]:[['share','Нажми «Поделиться» внизу экрана'],add,end];
+  return+(/Version\/(\d+)/.exec(ua)||[])[1]>=26?[['dots','Нажми три точки внизу справа, рядом с адресом сайта'],['share','Выбери «Поделиться»'],add,end]:[['share','Нажми квадрат со стрелкой внизу экрана, посередине'],add,end];
+}
+// A small drawing of the lower edge of Safari with the right button circled.
+function safariPicture(){
+  const ua=navigator.userAgent,v=+(/Version\/(\d+)/.exec(ua)||[])[1];if(!isIOS()||inAppBrowser()||!v||/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua))return'';
+  const ring=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="21" fill="#e8364f22" stroke="#e8364f" stroke-width="3"/>',icon=(name,x,y)=>'<g transform="translate('+(x-12)+' '+(y-12)+')" fill="#26382e" color="#26382e">'+INSTALL_ICONS[name]+'</g>';
+  const head='<svg viewBox="0 0 320 84" role="img" aria-label="Нижняя панель Safari, нужная кнопка обведена"><rect x="1" y="1" width="318" height="82" rx="16" fill="#e9eef2"/>';
+  return v>=26?head+'<circle cx="36" cy="42" r="20" fill="#fff"/><path d="M40 34l-8 8 8 8" fill="none" stroke="#26382e" stroke-width="2.2" stroke-linecap="round"/><rect x="66" y="22" width="186" height="40" rx="20" fill="#fff"/><text x="159" y="47" text-anchor="middle" font-size="14" font-family="system-ui" fill="#26382e">'+location.host.slice(0,24)+'</text><circle cx="284" cy="42" r="20" fill="#fff"/>'+icon('dots',284,42)+ring(284,42)+'</svg>'
+    :head+'<path d="M38 34l-8 8 8 8M88 34l8 8-8 8" fill="none" stroke="#7b8a93" stroke-width="2.2" stroke-linecap="round"/>'+icon('share',160,42)+ring(160,42)+'<path d="M218 33h18v18h-18zM274 33h14v14h-14zM280 38h14v14h-14z" fill="none" stroke="#7b8a93" stroke-width="2"/></svg>';
 }
 function renderInstall(){
   const away=inAppBrowser(),android=!isIOS();
@@ -39,10 +47,12 @@ function renderInstall(){
   $('installTitle').textContent=away?'Сначала открой копилку в браузере':'Установи свою копилку на телефон';
   $('installIntro').textContent=away?'Сейчас она открыта внутри '+away+', а отсюда установить её нельзя.':installPrompt?'Одно нажатие, и готово.':isIOS()?'На iPhone это делается через меню браузера.':'Это делается через меню браузера.';
   $('installSteps').replaceChildren(...installSteps().map(([icon,t])=>{const li=document.createElement('li'),i=document.createElement('span'),p=document.createElement('span');i.className='install-pic';i.setAttribute('aria-hidden','true');i.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor">'+INSTALL_ICONS[icon]+'</svg>';p.textContent=t;li.append(i,p);return li}));
+  $('installPicture').innerHTML=safariPicture();$('installPicture').hidden=!$('installPicture').innerHTML;$('installDialog').querySelector('.install-icon').hidden=!$('installPicture').hidden;
+  $('installKeep').hidden=!!away||!isIOS()||!records.length;
   $('installSteps').hidden=!away&&!!installPrompt;$('installNow').hidden=!!away||!installPrompt;
   $('installOut').hidden=!away||!android;$('installCopy').hidden=!away;
   if(away&&android)$('installOut').href='intent://'+location.host+location.pathname+'?gift#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(appLink())+';end';
-  $('installHint').textContent=away?'Записи начинай уже в браузере: отсюда они не перейдут.':isIOS()?'Нет такого пункта? Пролистай список вниз или нажми «Ещё». Потом открой копилку с иконки и веди записи там.':'';
+  $('installHint').textContent=away?'Записи начинай уже в браузере: отсюда они не перейдут.':isIOS()?records.length?'Записи из браузера сами не перейдут. Сохрани их в файл, а в приложении нажми «Перенести записи».':'Панели не видно? Коснись адреса сайта. Нет пункта «На экран „Домой“»? Нажми «Ещё» в конце списка.':'';
   $('installHint').hidden=!$('installHint').textContent;
   $('installLater').textContent=away?'Просто посмотреть':'Продолжить в браузере';
 }
@@ -56,7 +66,7 @@ async function shareApp(){
   if(navigator.share){try{await navigator.share({title:'Копилка на 2027 год',text:'Копилка на 2027 год: записывай, чем запомнился каждый день. Она у каждого своя, записи видишь только ты.',url:appLink()});return}catch(e){if(e.name==='AbortError')return}}
   await copyAppLink();
 }
-function openInstall(){renderInstall();$('installDialog').showModal()}
+function openInstall(){renderInstall();$('installDialog').showModal();$('installDialog').scrollTop=0}
 // First visit on a phone: install first, then introduce the diary.
 function offerInstall(next){
   if(isInstalled()||!isPhone()){next();return}
@@ -65,6 +75,8 @@ function offerInstall(next){
 function wireInstall(){
   renderInstall();$('installOpen').onclick=$('installBarOpen').onclick=openInstall;
   $('installBarClose').onclick=()=>{prefs.installBarClosed=true;persist();renderInstall()};
+  $('installKeep').onclick=exportBackup;
+  $('onboardImport').hidden=!isInstalled();$('onboardImport').onclick=()=>{saveOnboardingFields();$('onboardingDialog').close();finishOnboarding();$('importFile').click()};
   $('installCopy').onclick=async()=>{if(await copyAppLink())$('installCopy').textContent='Ссылка скопирована ✓'};
   for(const id of ['shareApp','shareAppFooter'])$(id).onclick=shareApp;
   $('installNow').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;p.prompt();await p.userChoice.catch(()=>{});renderInstall();if($('installDialog').open)$('installDialog').close()};

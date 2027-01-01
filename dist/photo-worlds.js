@@ -3,7 +3,7 @@
 const photoWorldIds=new Set(['jar','jarbow','ocean']);
 const oceanEmptySrc='photos/ocean-reef-5x3-empty.webp';
 const photoWorldSources={
- jar:{empty:'photos/jar-365-empty-5x3.webp',full:'photos/jar-365-mini-scrolls-v2-5x3.webp'},
+ jar:{empty:'photos/jar-365-empty-5x3.webp'},
  jarbow:{main:'photos/jarbow-photo-main.webp',early:'photos/jarbow-photo-early.webp',middle:'photos/jarbow-photo-middle.webp'},
  ocean:{empty:oceanEmptySrc,main:'photos/ocean-photo-main.webp',early:'photos/ocean-photo-early.webp',middle:'photos/ocean-photo-middle.webp'}
 };
@@ -41,64 +41,70 @@ function photoWorldWarmth(c,id,amount,time=0){
  }
  c.restore()
 }
-/* The jar: two pixel-aligned 1500x900 photographs, empty and full. Every memory
-   owns a fixed slot in the pile. Buried layers show the full photograph, and the
-   newest scrolls on top are cut-outs of the loose scrolls from the same photo. */
-const jarPerLayer=14,jarScrollCuts=[
- {cx:624.5,cy:805,angle:.567,path:[[588,788],[592,780],[598,776.5],[604,776.5],[626,789],[656,810.5],[661,816],[660,825],[654,832],[645,834.5],[640,832],[615,815],[589,799]]},
- {cx:589,cy:773,angle:-.285,path:[[537.5,777],[540,774],[583,761],[588,760],[632,748.5],[636,749],[640,757],[639.5,766],[638,769.5],[612,777],[606,775.5],[594,778.5],[590,784],[545,798],[540,794]]}
-];
-const jarLayerY=layer=>690-layer*11.9;
+/* The jar: the photograph of an empty jar, filled with paper scrolls tied with twine.
+   Every memory owns a fixed slot in the pile, so a scroll never changes its place. */
+const jarPerLayer=14,jarScrollSrc='photos/scroll.png';
+realImage(jarScrollSrc);
+const jarLayerY=layer=>690-layer*11.1;
 const jarSlots=Array.from({length:365},(_,i)=>{
  const r=artRand((Math.imul(i+1,0x9e3779b1)^0x51f15e)>>>0),layer=Math.floor(i/jarPerLayer),k=(i%jarPerLayer)*5%jarPerLayer;
- if(i===0)return{x:752,y:694,a:-.2,cut:0};
- const u=(k+.5)/jarPerLayer*2-1,back=k%2,half=layer<2?92:layer>23?98:107;
- return{x:750+u*half+(r()-.5)*10,y:jarLayerY(layer)+(back?-9:7)+(r()-.5)*9-(layer<2?u*u*12:0),a:(r()-.5)*1.7,cut:r()<.5?0:1}
+ if(i===0)return{x:752,y:688,a:-.1,w:118,tone:0,flip:0,z:0};
+ const u=(k+.5)/jarPerLayer*2-1,half=layer<2?78:layer>23?76:92;
+ return{x:750+u*half+(r()-.5)*12,y:jarLayerY(layer)+(k%2?-9:5)+(r()-.5)*9-(layer<3?u*u*14:0),a:(r()-.5)*1.15,w:98+r()*22,tone:Math.floor(r()*5),flip:r()<.5?1:0,z:-layer+r()*9+(r()<.15?60:0)}
 });
-let jarScrollSprites=null;
-function jarScrolls(full){
- if(jarScrollSprites)return jarScrollSprites;
- return jarScrollSprites=jarScrollCuts.map(({cx,cy,angle,path})=>{
-  const s=document.createElement('canvas');s.width=240;s.height=120;const c=s.getContext('2d');
-  c.translate(120,60);c.scale(2,2);c.rotate(-angle);c.translate(-cx,-cy);
-  c.beginPath();path.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.clip();
-  c.drawImage(full,0,0,1500,900);
-  // Warm the open-air highlights to match the light inside the glass.
-  c.globalCompositeOperation='multiply';c.fillStyle='#fbf2e6';c.fill();
-  return s
- })
+const jarOrder=jarSlots.map((_,i)=>i).sort((a,b)=>jarSlots[a].z-jarSlots[b].z);
+// Ivory paper, with a few sheets of blush, sage and sky among it.
+const JAR_TONES=['#fffaf0','#fff6e6','#ffdcd4','#dcebd3','#d6e6f2'];
+const jarSprites=new Map();
+function jarScroll(tone,special){
+ const key=special?'gold':tone;if(jarSprites.has(key))return jarSprites.get(key);
+ const im=realImage(jarScrollSrc);if(!im)return null;
+ const W=300,H=Math.round(W*im.naturalHeight/im.naturalWidth),pad=20,t=document.createElement('canvas'),s=document.createElement('canvas');t.width=W;t.height=H;
+ const c=t.getContext('2d');c.drawImage(im,0,0,W,H);c.globalCompositeOperation='soft-light';c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,0,W,H);
+ c.globalCompositeOperation='multiply';c.fillStyle=special?'#ffd977':JAR_TONES[tone];c.fillRect(0,0,W,H);c.globalCompositeOperation='destination-in';c.drawImage(im,0,0,W,H);
+ s.width=W+pad*2;s.height=H+pad*2;const o=s.getContext('2d');o.shadowColor='rgba(50,30,12,.6)';o.shadowBlur=14;o.shadowOffsetY=6;o.drawImage(t,pad,pad);
+ const out={s,k:s.width/W,ratio:s.height/s.width};jarSprites.set(key,out);return out
 }
-function jarDrawScroll(c,sprite,x,y,a){
- c.save();c.translate(x,y);c.rotate(a);c.shadowColor='rgba(52,33,14,.5)';c.shadowBlur=5;c.shadowOffsetY=2;
- c.drawImage(sprite,-60,-30,120,60);c.restore()
+function jarDrawScroll(c,p,special,x=p.x,y=p.y,a=p.a,w=p.w){
+ const q=jarScroll(p.tone,special);if(!q)return;const W=w*q.k;
+ c.save();c.translate(x,y);c.rotate(a);if(p.flip)c.scale(-1,1);c.drawImage(q.s,-W/2,-W*q.ratio/2,W,W*q.ratio);c.restore()
 }
 const JAR_ZOOM=1.2,JAR_MID=312;
 function jarCloser(c){c.translate(450,270);c.scale(JAR_ZOOM,JAR_ZOOM);c.translate(-450,-JAR_MID)}
-function renderJarScene(c,n){
+// The pile is drawn once for every count, so a falling scroll stays smooth.
+let jarPiles=[];
+function jarPile(n,specials){
+ const key=n+':'+[...specials].filter(i=>i<n).join();let hit=jarPiles.find(p=>p.key===key);if(hit)return hit.s;
+ if(!jarScroll(0))return null;
+ const s=document.createElement('canvas');s.width=640;s.height=840;const c=s.getContext('2d');c.scale(2,2);c.translate(-590,-320);
+ for(const i of jarOrder)if(i<n)jarDrawScroll(c,jarSlots[i],specials.has(i));
+ const g=c.createLinearGradient(606,0,900,0);for(const [t,a] of [[0,.36],[.14,0],[.86,0],[1,.36]])g.addColorStop(t,'rgba(60,45,30,'+a+')');
+ c.globalCompositeOperation='source-atop';c.fillStyle=g;c.fillRect(590,320,320,420);
+ jarPiles=[...jarPiles.slice(-2),{key,s}];return s
+}
+function renderJarScene(c,n,specials=specialIndices()){
  n=Math.max(0,Math.min(365,Math.floor(n)||0));
- const empty=realImage(photoWorldSources.jar.empty),full=realImage(photoWorldSources.jar.full);
+ const empty=realImage(photoWorldSources.jar.empty);
  c.save();jarCloser(c);c.scale(.6,.6);
- const base=n===365&&full?full:empty;
- if(base)c.drawImage(base,0,0,1500,900);else{c.fillStyle='#b9aea2';c.fillRect(0,0,1500,900)}
- if(n&&n<365&&empty&&full){
-  const layer=Math.floor((n-1)/jarPerLayer),buried=layer-2;
+ if(empty)c.drawImage(empty,0,0,1500,900);else{c.fillStyle='#b9aea2';c.fillRect(0,0,1500,900)}
+ const pile=n&&empty&&jarPile(n,specials);
+ if(pile){
   c.save();c.beginPath();c.moveTo(642,340);c.lineTo(866,340);c.lineTo(868,384);c.quadraticCurveTo(899,398,899,440);
   c.lineTo(896,640);c.quadraticCurveTo(892,722,750,728);c.quadraticCurveTo(616,722,610,640);
   c.lineTo(607,440);c.quadraticCurveTo(607,398,640,384);c.closePath();c.clip();
-  if(buried>=0){const y=jarLayerY(buried);c.save();c.beginPath();c.rect(590,y,330,740-y);c.clip();c.drawImage(full,0,0,1500,900);c.restore()}
-  const sprites=jarScrolls(full);
-  jarSlots.slice(Math.max(0,buried)*jarPerLayer,n).map((p,i)=>({p,l:Math.floor(i/jarPerLayer)})).sort((a,b)=>a.l-b.l||a.p.y-b.p.y)
-   .forEach(({p})=>jarDrawScroll(c,sprites[p.cut],p.x,p.y,p.a));
+  c.drawImage(pile,590,320,320,420);
+  // The glass keeps its reflections over the paper.
+  c.globalAlpha=.13;c.drawImage(empty,0,0,1500,900);c.globalAlpha=1;
   c.restore();
   // The twine hangs outside the glass, so restore it over the scrolls.
   c.save();c.beginPath();c.moveTo(600,330);c.lineTo(925,330);c.lineTo(925,372);c.lineTo(880,388);c.lineTo(818,384);
   c.quadraticCurveTo(872,420,911,505);c.lineTo(904,508);c.quadraticCurveTo(862,424,800,384);c.lineTo(600,376);c.closePath();c.clip();
-  c.drawImage(layer>22?full:empty,0,0,1500,900);c.restore()
+  c.drawImage(empty,0,0,1500,900);c.restore()
  }
  c.restore();return true
 }
-function renderPhotoWorldScene(c,id,n,time=null){
- if(id==='jar')return renderJarScene(c,n);
+function renderPhotoWorldScene(c,id,n,time=null,specials){
+ if(id==='jar')return renderJarScene(c,n,specials);
  const stage=photoWorldStage(id,n),im=realImage(photoWorldSource(id,stage));
  if(!im){
    // A passed photo never falls back to the old pasted sprites.
@@ -123,8 +129,8 @@ function animatePhotoArrival(id,list,idx){
  premiumStopIdle();oceanStopIdle();cancelAnimationFrame(animFrame);
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){drawWorld();return true}
  const canvas=$('scene'),c=canvas.getContext('2d'),n=list.length,start=performance.now();
- const jar=id!=='ocean',duration=jar?1900:950,stage=photoWorldStage(id,n-1),fullJar=id==='jar'?realImage(photoWorldSources.jar.full):null,
-  slot=jarSlots[Math.max(0,Math.min(365,n)-1)],roll=id==='jar'?fullJar&&jarScrolls(fullJar)[slot.cut]:jar?realImage(photoRollSrc):null;
+ const jar=id!=='ocean',duration=jar?1900:950,stage=photoWorldStage(id,n-1),special=!!list[idx]?.special,
+  slot=jarSlots[Math.max(0,Math.min(365,n)-1)],roll=id==='jar'?jarScroll(slot.tone,special)?.s:jar?realImage(photoRollSrc):null;
  const changed=id==='jar'||photoWorldStage(id,n)!==stage;
  const target=id==='jar'?slot.y*.6:435-(435-139)*stage[3];
  function frame(now){
@@ -139,12 +145,12 @@ function animatePhotoArrival(id,list,idx){
      const drop=Math.min(1,t/.75),fall=drop*drop,settle=Math.max(0,Math.min(1,(t-.67)/.22));
      const y=-24+(target+24)*fall;
      const x=id==='jar'?450+(slot.x*.6-450)*fall*fall+Math.sin(drop*Math.PI)*6:450+Math.sin(drop*Math.PI)*11;
-     const width=id==='jar'?72:110,height=width*(roll.naturalHeight||roll.height)/(roll.naturalWidth||roll.width);
+     const width=id==='jar'?slot.w*.6*340/300:110,height=width*(roll.naturalHeight||roll.height)/(roll.naturalWidth||roll.width);
      // The bow is in front of the paper during its fall, not behind it.
      const bowOpacity=(id==='jarbow'&&y>36&&y<140)||(id==='jar'&&y>194&&y<234)?0:1;
      c.save();if(id==='jar')jarCloser(c);c.globalAlpha=Math.min(1,t*10)*(1-settle)*bowOpacity*(y<120?1:.92);
      c.translate(x,y);c.rotate(id==='jar'?slot.a*fall+(1-fall)*.46:(1-fall)*.46-.12);
-     c.drawImage(roll,-width/2,-height/2,width,height);c.restore();
+     if(id==='jar'&&slot.flip)c.scale(-1,1);c.drawImage(roll,-width/2,-height/2,width,height);c.restore();
    }
    const flash=Math.sin(Math.PI*t)*(list[idx]?.special ? .17 : .08);
    photoWorldWarmth(c,id,flash,t);
