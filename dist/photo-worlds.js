@@ -43,6 +43,8 @@ function photoWorldWarmth(c,id,amount,time=0){
 }
 function renderPhotoWorldScene(c,id,n,time=null){
  const stage=photoWorldStage(id,n),im=realImage(photoWorldSource(id,stage));
+ // The next photographs and the falling scroll must be ready before the next memory.
+ if(im){Object.values(photoWorldSources[id]).forEach(realImage);if(id!=='ocean')realImage(photoRollSrc)}
  if(!im){
    // A passed photo never falls back to the old pasted sprites.
    const fallback=realImage(id==='ocean'?oceanBg:REAL_WORLDS[id]);
@@ -61,7 +63,6 @@ function renderPhotoWorldScene(c,id,n,time=null){
  return true
 }
 const photoRollSrc='photos/animation-paper-roll.webp';
-realImage(photoRollSrc);
 function animatePhotoArrival(id,list,idx){
  premiumStopIdle();oceanStopIdle();cancelAnimationFrame(animFrame);
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){drawWorld();return true}
