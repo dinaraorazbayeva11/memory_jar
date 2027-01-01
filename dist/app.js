@@ -43,7 +43,7 @@ const THEMES=[
 // Curated collection. Changing or retiring a design never removes memory records.
 const GIFT_WORLDS=['jewels','stars','eveningTown','snowGlobe','fireflies','garland','books','jar','jarbow','sea','ocean','roseGarden','tree','postcards','mandala','custom'];
 const WORLD_CAPTIONS={
-jar:'В этой банке весь год копятся твои воспоминания и эмоции. Когда банка наполнится, свёртки будут ложиться рядом на стол. Нажми на банку, чтобы открыть записи.',
+jar:'В этой банке весь год копятся твои воспоминания и эмоции. Нажми на банку, чтобы открыть записи.',
 jarbow:'Каждое мгновение падает в банку бумажным сердечком. К концу года их будет 365. Нажми на сердечко, чтобы вспомнить.',
 sea:'Каждое воспоминание — новый отблеск луны на воде. Постепенно они складываются в лунную дорожку.',
 garden:'С каждым сохранённым мгновением в твоём саду распускаются цветы.',

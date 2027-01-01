@@ -42,10 +42,12 @@ function photoWorldWarmth(c,id,amount,time=0){
  c.restore()
 }
 /* The jar: the photograph of an empty jar and rendered paper scrolls tied with twine.
-   Every memory adds a scroll until the jar is full; later ones gather on the table.
+   The jar fills almost all year, and the last memories gather beside it on the table.
+   The first thirty memories add a scroll each, later a new step comes every few days.
    Pictures of each step are loaded only when they are needed. */
-const JAR_FULL=52,JAR_TABLE=42,JAR_ZOOM=1.34,JAR_MID=328,jarGlassSrc='photos/jar/glass.webp',jarRollSrc='photos/jar/roll.webp';
-function jarCount(n){n=Math.max(0,Math.min(365,Math.floor(n)||0));return n<=JAR_FULL?[n,0]:[JAR_FULL,Math.ceil((n-JAR_FULL)*JAR_TABLE/(365-JAR_FULL))]}
+const JAR_FULL=330,JAR_STEPS=98,JAR_TABLE=20,JAR_ZOOM=1.4,JAR_MID=327,jarGlassSrc='photos/jar/glass.webp',jarRollSrc='photos/jar/roll.webp';
+// The pictures of the jar and of the table that belong to n memories.
+function jarCount(n){n=Math.max(0,Math.min(365,Math.floor(n)||0));return[n<31?n:Math.min(JAR_STEPS,30+Math.ceil((n-30)*(JAR_STEPS-30)/(JAR_FULL-30))),n>JAR_FULL?Math.ceil((n-JAR_FULL)*JAR_TABLE/(365-JAR_FULL)):0]}
 const jarStep=(kind,i)=>i?realImage('photos/jar/'+kind+'-'+String(i).padStart(3,'0')+'.webp'):null;
 // The step itself, or the nearest earlier one that has already been loaded.
 const jarShown={in:0,out:0};
@@ -55,8 +57,8 @@ function jarLayer(kind,i){
 }
 function jarCloser(c){c.translate(450,270);c.scale(JAR_ZOOM,JAR_ZOOM);c.translate(-450,-JAR_MID)}
 // Where each scroll comes to rest, in the coordinates of the 900x540 picture.
-const JAR_REST=[[449,401],[468,383],[447,382],[461,391],[444,374],[436,374],[452,350],[441,408],[407,365],[488,373],[449,384],[439,350],[417,360],[458,348],[500,358],[404,352],[506,370],[451,359],[430,332],[422,336],[494,363],[503,345],[460,325],[403,339],[449,308],[475,314],[407,318],[518,330],[471,314],[507,307],[486,298],[471,319],[451,301],[473,287],[401,305],[418,295],[444,276],[479,298],[438,256],[504,278],[459,250],[441,261],[462,299],[410,287],[477,258],[463,248],[434,257],[429,260],[449,252],[469,244],[457,230],[459,236]],
- TABLE_REST=[[298,417],[595,415],[362,437],[602,401],[334,408],[566,441],[318,396],[606,403],[455,452],[332,432],[662,413],[372,409],[596,406],[319,399],[548,423],[301,376],[574,392],[472,434],[322,377],[618,385],[334,414],[617,405],[280,422],[597,452],[254,421],[576,375],[468,424],[258,388],[574,372],[415,433],[561,445],[289,402],[521,428],[305,379],[637,383],[464,429],[324,368],[601,360],[367,409],[600,356],[337,383],[535,402]];
+const JAR_REST=[[427,406],[436,396],[443,390],[445,393],[464,379],[476,412],[471,385],[458,387],[410,385],[444,398],[439,375],[451,380],[497,380],[410,389],[461,374],[476,378],[438,373],[465,366],[441,358],[502,388],[447,362],[396,374],[435,347],[492,371],[475,364],[418,350],[447,349],[464,357],[479,350],[437,356],[451,347],[404,402],[401,353],[409,375],[503,356],[416,379],[442,350],[436,341],[418,342],[458,337],[413,322],[416,333],[442,327],[512,335],[468,329],[423,319],[415,324],[420,319],[427,318],[452,305],[425,303],[500,347],[481,310],[484,333],[397,305],[503,325],[491,301],[488,290],[478,305],[448,282],[484,321],[456,315],[444,303],[418,292],[474,291],[439,290],[451,306],[452,295],[447,283],[493,288],[457,273],[465,265],[453,252],[450,273],[452,257],[424,270],[442,261],[470,267],[497,268],[451,263],[413,286],[395,274],[449,259],[438,292],[429,265],[429,254],[418,243],[429,254],[399,255],[461,241],[449,293],[459,267],[438,261],[478,274],[460,243],[434,233],[485,246],[461,224]],
+ TABLE_REST=[[313,417],[591,422],[365,438],[586,416],[338,412],[553,443],[324,425],[612,406],[450,451],[316,399],[572,431],[370,448],[577,394],[274,418],[560,431],[316,435],[599,420],[469,444],[339,410],[610,398]];
 function jarRest(n){const [a,b]=jarCount(n);return (b?TABLE_REST[b-1]:JAR_REST[a-1])||[453,400]}
 function renderJarScene(c,n){
  const [inside,table]=jarCount(n),empty=realImage(photoWorldSources.jar.empty),glass=realImage(jarGlassSrc);
@@ -122,7 +124,7 @@ function animatePhotoArrival(id,list,idx){
      const drop=Math.min(1,t/.75),fall=drop*drop,settle=Math.max(0,Math.min(1,(t-.67)/.22));
      const y=-24+(target+24)*fall;
      const x=id==='jar'?(beside?rest[0]:450+(rest[0]-450)*fall*fall)+Math.sin(drop*Math.PI)*6:450+Math.sin(drop*Math.PI)*11;
-     const width=id==='jar'?78:110,height=width*(roll.naturalHeight||roll.height)/(roll.naturalWidth||roll.width);
+     const width=id==='jar'?58:110,height=width*(roll.naturalHeight||roll.height)/(roll.naturalWidth||roll.width);
      // The bow is in front of the paper during its fall, not behind it.
      const bowOpacity=(id==='jarbow'&&y>36&&y<140)||(id==='jar'&&!beside&&y>194&&y<234)?0:1;
      c.save();if(id==='jar')jarCloser(c);c.globalAlpha=Math.min(1,t*10)*(1-settle)*bowOpacity*(y<120?1:.92);
