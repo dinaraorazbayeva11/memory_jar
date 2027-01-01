@@ -147,7 +147,7 @@ function fillClick(e){
 }
 
 /* A soft burst of light marks the place where the new memory has just appeared. */
-const SPARK_DELAY={jar:1420,jarbow:1300,jewels:1200,ocean:1700,postcards:1250,custom:1300,books:700,eveningTown:500,garland:450,stars:350,sea:500,tree:300,mandala:500,fireflies:350,snowGlobe:300,roseGarden:500};
+const SPARK_DELAY={jar:1420,hourglass:950,jarbow:1300,jewels:1200,ocean:1700,postcards:1250,custom:1300,books:700,eveningTown:500,garland:450,stars:350,sea:500,tree:300,mandala:500,fireflies:350,snowGlobe:300,roseGarden:500};
 const SPARK_COLOR={ocean:'190,240,255',stars:'226,236,255',sea:'222,236,255',snowGlobe:'235,247,255',tree:'214,238,130'};
 function sceneCover(){const s=$('scene'),r=s.getBoundingClientRect(),k=Math.max(r.width/s.width,r.height/s.height);return{r,k,dx:(r.width-s.width*k)/2,dy:(r.height-s.height*k)/2,w:s.width*k,h:s.height*k}}
 function scenePoint(e){const v=sceneCover();return[(e.clientX-v.r.left-v.dx)/v.w,(e.clientY-v.r.top-v.dy)/v.h]}
@@ -162,6 +162,7 @@ function arrivalSpots(id,i,n,list){
  if(id==='stars'){const p=realStarPoints[fillClamp(memoryDays(list)[i]-1,0,364)];return[[p[0]/900,p[1]/540]]}
  if(id==='sea'){const p=seaPoint(i);return[[p.x/900,p.y/540]]}
  if(id==='tree'){const p=oakTwigPoints[i];return[[p[0]/900,p[1]/540]]}
+ if(id==='hourglass'){const p=hourglassSpot(i,n);return[[p[0]/900,p[1]/540]]}
  if(id==='fireflies'){const p=craftPts.fireflies?.[i]||firePts[i];return[[p[0]/900,p[1]/540]]}
  if(id==='snowGlobe'){const p=snowHitPoints[i];return p?[[((p.x-750)*SNOW_Z+750)/1500,((p.y-SNOW_Y)*SNOW_Z+450)/900]]:[]}
  if(id==='postcards'){const p=postcardPose(i,n);return[[(p.e+p.a*pcW/2+p.c*pcH*.2)/900,(p.f+p.b*pcW/2+p.d*pcH*.2)/540]]}

@@ -467,8 +467,8 @@ canvas[data-scene-world="roseGarden"],canvas[data-scene-world="eveningTown"],can
 @media(max-width:760px){body[data-world="sea"] #home .scene #scene{aspect-ratio:1!important}}
 @media(max-width:560px){
  /* Square crops around the centre; the canvas keeps its own 5:3 box, so taps stay exact. */
- body:is([data-world="garland"],[data-world="snowGlobe"],[data-world="fireflies"]) #home .scene{aspect-ratio:1;overflow:hidden}
- body:is([data-world="garland"],[data-world="snowGlobe"],[data-world="fireflies"]) #home .scene #scene{aspect-ratio:5/3!important;width:166.667%!important;max-width:none;height:auto!important;margin-left:-33.333%}
+ body:is([data-world="garland"],[data-world="snowGlobe"],[data-world="fireflies"],[data-world="hourglass"]) #home .scene{aspect-ratio:1;overflow:hidden}
+ body:is([data-world="garland"],[data-world="snowGlobe"],[data-world="fireflies"],[data-world="hourglass"]) #home .scene #scene{aspect-ratio:5/3!important;width:166.667%!important;max-width:none;height:auto!important;margin-left:-33.333%}
  /* Wide views fill the height and can be moved sideways with a finger. */
  body:is([data-world="eveningTown"],[data-world="books"],[data-world="stars"],[data-world="tree"]) #home .scene{aspect-ratio:7/6;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none}
  body:is([data-world="eveningTown"],[data-world="books"],[data-world="stars"],[data-world="tree"]) #home .scene::-webkit-scrollbar{display:none}
