@@ -212,7 +212,6 @@ canvas[data-scene-world="beads"],canvas[data-scene-world="embroidery"],canvas[da
 .gem-entry small{font-size:11px;line-height:1.2;color:#e6e9dc}
 .gem-entry.gem-quiet img{opacity:.57;transform:scale(.75)}
 .gem-entry:hover{background:#ffffff18}
-#gemCollection{align-self:flex-start;margin:7px 0;font-size:14px}
 
 /* Compact settings: every visible control has one purpose. */
 #settings .settings-grid{align-items:start;gap:16px}

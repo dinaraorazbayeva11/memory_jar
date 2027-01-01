@@ -1,7 +1,7 @@
 /* Four fine-art worlds. Original photographic backgrounds and local, real-time effects. */
 const PREMIUM_WORLDS = new Set(['jar','jarbow','stars','jewels','aquarium']);
 Object.assign(REAL_WORLDS, {
-  jar:'photos/memory-jar-empty-5x3.webp', jarbow:'photos/premium-jar.jpg', stars:'photos/gemini-night-lake.webp',
+  jar:'photos/jar-365-empty-5x3.webp', jarbow:'photos/premium-jar.jpg', stars:'photos/gemini-night-lake.webp',
   jewels:'photos/jewels-golden-chest.png', aquarium:'photos/premium-aquarium.jpg'
 });
 // Photographs are loaded when their world is displayed.
