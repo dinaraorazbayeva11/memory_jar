@@ -10,7 +10,7 @@ function showGift(done){
   giftClosed=done||null;clearTimeout(giftTimer);g.classList.remove('opening','opened','leaving');
   giftBits($('giftSnow'),34,()=>({left:r(0,100)+'%','--s':r(2,6)+'px','--t':r(9,20)+'s','--d':-r(0,20)+'s','--x':r(-40,40)+'px','--o':r(.25,.8)}));
   giftBits($('giftSparks'),30,i=>({'--x':r(-150,150)+'px','--y':-r(90,330)+'px','--s':r(4,10)+'px','--d':r(.75,1.35)+'s'}));
-  document.documentElement.classList.add('gift-open');giftBehind().forEach(e=>e.inert=true);
+  document.documentElement.classList.add('gift-open');document.querySelectorAll('dialog[open]').forEach(d=>d.close());giftBehind().forEach(e=>e.inert=true);
   $('giftMessage').inert=true;$('giftBox').disabled=false;g.scrollTop=0;$('giftBox').focus({preventScroll:true});
 }
 function openGiftBox(){
@@ -23,7 +23,7 @@ function closeGift(){
   clearTimeout(giftTimer);g.classList.add('leaving');giftBehind().forEach(e=>e.inert=false);
   if(!prefs.giftSeen){prefs.giftSeen=true;persist()}
   if(location.search)history.replaceState(null,'',location.pathname);
-  setTimeout(()=>{root.classList.remove('gift-open','gift-first');g.classList.remove('opening','opened','leaving');$('giftSnow').replaceChildren();$('giftSparks').replaceChildren();const next=giftClosed;giftClosed=null;if(next)next();else $('giftAgain').focus({preventScroll:true})},380);
+  setTimeout(()=>{root.classList.remove('gift-open','gift-first');g.classList.remove('opening','opened','leaving');$('giftSnow').replaceChildren();$('giftSparks').replaceChildren();const next=giftClosed;giftClosed=null;if(next)next();else $('giftAgain').focus({preventScroll:true});setTimeout(offerTrialCleanup,500)},380);
 }
 // A link ending in ?gift shows the box to everybody, also to those
 // who have a diary. On Android such a link opens the installed app itself.
