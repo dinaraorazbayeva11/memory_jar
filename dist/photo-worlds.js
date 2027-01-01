@@ -46,6 +46,9 @@ function photoWorldWarmth(c,id,amount,time=0){
    The first thirty memories add a scroll each, later a new step comes every few days.
    Pictures of each step are loaded only when they are needed. */
 const JAR_FULL=330,JAR_STEPS=98,JAR_TABLE=20,JAR_ZOOM=1.4,JAR_MID=327,jarGlassSrc='photos/jar/glass.webp',jarRollSrc='photos/jar/roll.webp';
+// Beige, mint and lilac paper; the colour of the scroll that arrives with each step.
+const JAR_ROLLS=[jarRollSrc,'photos/jar/roll-mint.webp','photos/jar/roll-lilac.webp'],JAR_TINTS='00110020200020001200012000120010020100201002010020100201002010020100201002010020100201002010020100',TABLE_TINTS='01200012000120001200';
+function jarRoll(n){const [a,b]=jarCount(n);return JAR_ROLLS[+(b?TABLE_TINTS[b-1]:JAR_TINTS[a-1])||0]}
 // The pictures of the jar and of the table that belong to n memories.
 function jarCount(n){n=Math.max(0,Math.min(365,Math.floor(n)||0));return[n<31?n:Math.min(JAR_STEPS,30+Math.ceil((n-30)*(JAR_STEPS-30)/(JAR_FULL-30))),n>JAR_FULL?Math.ceil((n-JAR_FULL)*JAR_TABLE/(365-JAR_FULL)):0]}
 const jarStep=(kind,i)=>i?realImage('photos/jar/'+kind+'-'+String(i).padStart(3,'0')+'.webp'):null;
@@ -77,10 +80,15 @@ function renderJarScene(c,n){
   c.drawImage(empty,0,0,1500,900);c.restore()
  }
  if(heap)c.drawImage(heap,375,520,760,380);
+ // Warm evening light over the whole picture.
+ if(empty){
+  c.globalCompositeOperation='multiply';c.fillStyle='#fff7e9';c.fillRect(0,0,1500,900);c.globalCompositeOperation='screen';
+  const g=c.createRadialGradient(750,500,0,750,500,620);g.addColorStop(0,'rgb(31,19,5)');g.addColorStop(.5,'rgb(14,9,2)');g.addColorStop(1,'rgb(0,0,0)');c.fillStyle=g;c.fillRect(0,0,1500,900);c.globalCompositeOperation='source-over'
+ }
  c.restore();
  // The next step is ready before the next memory. Not during a fall: a picture that
  // finishes loading redraws the scene and would cut the fall short.
- if(!animFrame){const [a,b]=jarCount(n+1);jarStep('in',a);jarStep('out',b);realImage(jarRollSrc)}
+ if(!animFrame){const [a,b]=jarCount(n+1);jarStep('in',a);jarStep('out',b);realImage(jarRoll(n+1))}
  return true
 }
 function renderPhotoWorldScene(c,id,n,time=null){
@@ -110,7 +118,7 @@ function animatePhotoArrival(id,list,idx){
  premiumStopIdle();oceanStopIdle();cancelAnimationFrame(animFrame);
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){drawWorld();return true}
  const canvas=$('scene'),c=canvas.getContext('2d'),n=list.length,start=performance.now();
- const jar=id!=='ocean',duration=jar?1900:950,stage=photoWorldStage(id,n-1),rest=jarRest(n),beside=jarCount(n)[1]>0,roll=jar?realImage(id==='jar'?jarRollSrc:photoRollSrc):null;
+ const jar=id!=='ocean',duration=jar?1900:950,stage=photoWorldStage(id,n-1),rest=jarRest(n),beside=jarCount(n)[1]>0,roll=jar?realImage(id==='jar'?jarRoll(n):photoRollSrc):null;
  const changed=id==='jar'||photoWorldStage(id,n)!==stage;
  const target=id==='jar'?rest[1]:435-(435-139)*stage[3];
  function frame(now){
