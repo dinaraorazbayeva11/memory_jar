@@ -578,3 +578,5 @@ html[data-season] .cal-day.special::after{color:#b98a14}
  body:is([data-world="eveningTown"],[data-world="books"],[data-world="stars"],[data-world="tree"],[data-world="roseGarden"]) #home .scene{aspect-ratio:5/3!important;overflow:hidden!important;min-height:0}
  body:is([data-world="eveningTown"],[data-world="books"],[data-world="stars"],[data-world="tree"],[data-world="roseGarden"]) #home .scene #scene{aspect-ratio:5/3!important;width:100%!important;max-width:none;height:auto!important;min-height:0!important;margin:0!important}
 }
+#memories .calendar-card{margin:0 auto 22px}#memories .welcome h1{margin:0}
+@media(max-width:760px){#memories .welcome{display:block;margin-bottom:16px}#memories .welcome h1{font-size:27px;margin:0 0 12px}#memories .page-actions{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;margin:0}#memories .page-actions .quiet-button{width:100%;margin:0;padding:10px 8px;white-space:nowrap;font-size:14px}#memories .calendar-legend{flex-direction:row;flex-wrap:wrap;gap:8px 18px;justify-content:flex-start;margin-top:14px}}

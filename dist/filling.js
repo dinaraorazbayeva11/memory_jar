@@ -6,14 +6,17 @@
 const FILL_WORLDS=new Set(['jarbow','jewels','ocean']);
 const fillRng=seed=>{let s=seed;return()=>(s=s*48271%2147483647)/2147483647};
 const fillClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const FILL_PHOTO={jarbow:'photos/jarbow-wine.webp'};
+const FILL_PHOTO={jarbow:'photos/jarbow-green.webp'};
 
+// The photographed jar stands a little closer than the one the hearts were laid out for.
+const jarX=x=>452+(x-452)*1.08,jarY=y=>504-(466-y)*1.076;
 const FILL_JARBOW=(()=>{const r=fillRng(41027),per=11;let last=-1;return Array.from({length:365},(_,i)=>{
  const layer=Math.floor(i/per),k=(i%per*4+5)%per,u=(k+.5)/per*2-1,half=layer<2?90:layer>30?92:108,w=(i<6?84:64)+r()*14;let kind=Math.floor(r()*7);if(kind===last)kind=(kind+3)%7;last=kind;
- return{x:i?452+u*half+(r()-.5)*12:452,y:(i?424:420)-layer*7.35-(k%2?8:-2)+(r()-.5)*9-(layer<3?u*u*10:0)-(layer>28?(1-u*u)*(layer-28)*2:0),w,a:(r()-.5)*1.5,flip:r()<.5?1:0,z:-layer+r()*9+(r()<.17?60:0),kind:i?kind:2,note:r()<.3?1:0}
+ const x=i?452+u*half+(r()-.5)*12:452,y=(i?424:420)-layer*7.35-(k%2?8:-2)+(r()-.5)*9-(layer<3?u*u*10:0)-(layer>28?(1-u*u)*(layer-28)*2:0);
+ return{x:jarX(x),y:jarY(y),w:w*.98,a:(r()-.5)*1.5,flip:r()<.5?1:0,z:-layer+r()*9+(r()<.17?60:0),kind:i?kind:2,note:r()<.3?1:0}
 })})();
-// Matte paper: blush, pink, rose, coral, red, crimson and burgundy.
-const HEART_PAPER=[['#fbeae3','#f0d3ca'],['#f4cfcc','#e6b3b3'],['#e3a3a8','#cf848d'],['#f7ddd5','#eac3ba'],['#b9485a','#9d3246'],['#982a40','#7b1b2f'],['#6f1a2e','#531020']];
+// Matte paper: cream, linen, light olive, sand, moss, deep green and old gold.
+const HEART_PAPER=[['#fffaf0','#efe5d2'],['#f4ead6','#dfcfb2'],['#e6e4cc','#cdcba9'],['#ead7bb','#d2b891'],['#8b9474','#6d7759'],['#4b5a41','#354230'],['#b08d57','#8d6c3c']];
 function fillHeart(kind,note,special){
  const key='heart'+(special?'gold':kind)+note;if(fillSprites.has(key))return fillSprites.get(key);
  const W=240,H=228,pad=30,s=document.createElement('canvas'),t=document.createElement('canvas');t.width=W;t.height=H;const c=t.getContext('2d'),[a,b]=special?['#f6dfa4','#d9ae5b']:HEART_PAPER[kind],r=fillRng(kind*91+note*17+5);
@@ -21,10 +24,10 @@ function fillHeart(kind,note,special){
  let g=c.createLinearGradient(30,0,190,H);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fill();c.save();c.clip();
  // Paper fibres, a soft bend and a lighter cut edge.
  for(let i=0;i<2600;i++){c.fillStyle=r()<.5?'rgba(255,255,255,.055)':'rgba(70,10,20,.05)';c.fillRect(r()*W,r()*H,1+r()*2.4,1+r()*1.6)}
- g=c.createLinearGradient(60,30,190,120);g.addColorStop(0,'rgba(255,255,255,.2)');g.addColorStop(.48,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(60,0,12,.17)');c.fillStyle=g;c.fillRect(0,0,W,H);
- c.lineWidth=4;c.strokeStyle='rgba(255,240,236,.34)';c.stroke();
+ g=c.createLinearGradient(60,30,190,120);g.addColorStop(0,'rgba(255,255,255,.2)');g.addColorStop(.48,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(60,30,10,.13)');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.lineWidth=3;c.strokeStyle='rgba(255,250,242,.4)';c.stroke();
  if(note&&!special){c.strokeStyle=kind>3?'rgba(255,226,220,.75)':'rgba(92,24,36,.72)';c.lineWidth=4;c.lineCap='round';c.translate(120,92);c.rotate(-.12);c.beginPath();c.moveTo(0,30);c.bezierCurveTo(-34,6,-30,-22,-12,-20);c.bezierCurveTo(-4,-19,0,-12,1,-6);c.bezierCurveTo(6,-22,30,-22,28,-2);c.bezierCurveTo(26,12,10,22,2,31);c.stroke()}
- c.restore();s.width=W+pad*2;s.height=H+pad*2;const o=s.getContext('2d');o.shadowColor='rgba(62,10,18,.6)';o.shadowBlur=15;o.shadowOffsetY=7;o.drawImage(t,pad,pad);
+ c.restore();s.width=W+pad*2;s.height=H+pad*2;const o=s.getContext('2d');o.shadowColor='rgba(58,32,18,.42)';o.shadowBlur=17;o.shadowOffsetY=6;o.drawImage(t,pad,pad);
  const out={s,k:s.width/W,ratio:s.height/s.width};fillSprites.set(key,out);return out;
 }
 
@@ -42,7 +45,7 @@ function fillDraw(c,id,i,special,o={}){
  c.drawImage(sp.s,-size/2,-size*sp.ratio/2,size,size*sp.ratio);c.restore();
 }
 function fillClip(c){
- c.beginPath();c.moveTo(326,134);c.lineTo(560,130);c.quadraticCurveTo(600,150,605,205);c.lineTo(604,420);c.quadraticCurveTo(600,454,556,457);c.lineTo(346,457);c.quadraticCurveTo(302,452,299,420);c.lineTo(300,200);c.quadraticCurveTo(303,150,326,134);c.closePath();c.clip();
+ c.save();c.transform(1.08,0,0,1.076,452-452*1.08,504-466*1.076);c.beginPath();c.moveTo(326,134);c.lineTo(560,130);c.quadraticCurveTo(600,150,605,205);c.lineTo(604,420);c.quadraticCurveTo(600,454,556,457);c.lineTo(346,457);c.quadraticCurveTo(302,452,299,420);c.lineTo(300,200);c.quadraticCurveTo(303,150,326,134);c.closePath();c.restore();c.clip();
 }
 function fillEmpty(c,id){
  const im=realImage(FILL_PHOTO[id]);if(!im){c.fillStyle='#d4c2aa';c.fillRect(0,0,900,540);return}
@@ -129,7 +132,7 @@ function animateFill(){
    const e=t*t,from=-40,big=1+(Math.max(1.3,72/p.w)-1)*(1-e),x=450+(p.x-450)*e,y=from+(p.y-from)*e-hop*16;
    fillDraw(c,id,i,special,{x:x+Math.sin(t*Math.PI)*9,y,scale:big,turn:(1-e)*1.1});
    // The heart slips behind the ribbon, which is tied outside the glass.
-   if(y<175){c.save();c.beginPath();c.moveTo(255,84);c.lineTo(340,56);c.lineTo(650,56);c.lineTo(655,136);c.lineTo(560,128);c.lineTo(500,108);c.lineTo(400,108);c.lineTo(280,136);c.closePath();c.clip();fillEmpty(c,id);c.restore()}
+   if(y<190){c.save();c.beginPath();for(const [a,b] of [[255,84],[340,56],[650,56],[655,136],[560,128],[500,108],[400,108],[280,136]])c.lineTo(jarX(a),jarY(b));c.closePath();c.clip();fillEmpty(c,id);c.restore()}
   }
   if(ms<length)animFrame=requestAnimationFrame(frame);else{animFrame=0;drawWorld()}
  }
