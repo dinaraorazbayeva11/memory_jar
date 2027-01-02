@@ -17,6 +17,7 @@ function inAppBrowser(){
   return'';
 }
 const INSTALL_ICONS={
+  lines:'<path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   dots:'<circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/>',
   menu:'<circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/>',
   share:'<path d="M12 15V3.5M8 7l4-4 4 4M8 10.5H6v10h12v-10h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -29,14 +30,18 @@ function installSteps(){
   if(!ios)return[['menu','Открой меню браузера'],['plus','Выбери «Установить» или «Добавить на главный экран»'],['done','Открой копилку с иконки']];
   const add=['plus','Пролистай список вниз и выбери «На экран „Домой“»'],end=['done','Нажми «Добавить» справа вверху'];
   if(/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua))return[['share','Нажми «Поделиться»'],add,end];
-  // Since version 26 Safari keeps "Share" inside the menu with three dots.
-  return+(/Version\/(\d+)/.exec(ua)||[])[1]>=26?[['dots','Нажми три точки внизу справа, рядом с адресом сайта'],['share','Выбери «Поделиться»'],add,end]:[['share','Нажми квадрат со стрелкой внизу экрана, посередине'],add,end];
+  // Safari 26 keeps "Share" behind three dots on the right; Safari 27 behind three lines at the left of the address.
+  const v=safariVersion(),share=['share','Выбери «Поделиться»'];
+  return v>=27?[['lines','Нажми три полоски внизу слева, в строке с адресом сайта'],share,add,end]:v>=26?[['dots','Нажми три точки внизу справа, рядом с адресом сайта'],share,add,end]:[['share','Нажми квадрат со стрелкой внизу экрана, посередине'],add,end];
 }
-// A small drawing of the lower edge of Safari with the right button circled.
+const safariVersion=()=>+(/Version\/(\d+)/.exec(navigator.userAgent)||[])[1]||0;
+// A small drawing of the lower edge of Safari with the needed button circled.
 function safariPicture(){
-  const ua=navigator.userAgent,v=+(/Version\/(\d+)/.exec(ua)||[])[1];if(!isIOS()||inAppBrowser()||!v||/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua))return'';
+  const ua=navigator.userAgent,v=safariVersion();if(!isIOS()||inAppBrowser()||!v||/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua))return'';
   const ring=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="21" fill="#e8364f22" stroke="#e8364f" stroke-width="3"/>',icon=(name,x,y)=>'<g transform="translate('+(x-12)+' '+(y-12)+')" fill="#26382e" color="#26382e">'+INSTALL_ICONS[name]+'</g>';
   const head='<svg viewBox="0 0 320 84" role="img" aria-label="Нижняя панель Safari, нужная кнопка обведена"><rect x="1" y="1" width="318" height="82" rx="16" fill="#e9eef2"/>';
+  const back='<circle cx="36" cy="42" r="20" fill="#fff"/><path d="M40 34l-8 8 8 8" fill="none" stroke="#26382e" stroke-width="2.2" stroke-linecap="round"/><rect x="66" y="22" width="186" height="40" rx="20" fill="#fff"/><circle cx="284" cy="42" r="20" fill="#fff"/>';
+  if(v>=27)return head+back+'<text x="172" y="47" text-anchor="middle" font-size="13" font-family="system-ui" fill="#26382e">'+location.host.slice(0,20)+'</text><path d="M278 33h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-10a3 3 0 0 1-3-3v-10a3 3 0 0 1 3-3zM280 52h11a3 3 0 0 0 3-3v-11" transform="translate(0 -1)" fill="none" stroke="#7b8a93" stroke-width="2"/>'+icon('lines',89,42)+ring(89,42)+'</svg>';
   return v>=26?head+'<circle cx="36" cy="42" r="20" fill="#fff"/><path d="M40 34l-8 8 8 8" fill="none" stroke="#26382e" stroke-width="2.2" stroke-linecap="round"/><rect x="66" y="22" width="186" height="40" rx="20" fill="#fff"/><text x="159" y="47" text-anchor="middle" font-size="14" font-family="system-ui" fill="#26382e">'+location.host.slice(0,24)+'</text><circle cx="284" cy="42" r="20" fill="#fff"/>'+icon('dots',284,42)+ring(284,42)+'</svg>'
     :head+'<path d="M38 34l-8 8 8 8M88 34l8 8-8 8" fill="none" stroke="#7b8a93" stroke-width="2.2" stroke-linecap="round"/>'+icon('share',160,42)+ring(160,42)+'<path d="M218 33h18v18h-18zM274 33h14v14h-14zM280 38h14v14h-14z" fill="none" stroke="#7b8a93" stroke-width="2"/></svg>';
 }
@@ -56,7 +61,7 @@ function renderInstall(){
   if(away&&android)$('installOut').href='intent://'+location.host+location.pathname+'?install#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(appLink('install'))+';end';
   // Opens Safari from inside other apps on recent iPhones; where it does nothing, the steps come up.
   if(away&&!android)$('installOut').href='x-safari-'+appLink('install');
-  $('installHint').textContent=away?records.length?'Записи, сделанные здесь, в приложение не перейдут. Их нужно будет добавить заново.':'':isIOS()?records.length?'Записи из браузера сами не перейдут. Сохрани их в файл, а в приложении нажми «Перенести записи».':'Панели не видно? Коснись адреса сайта. Нет пункта «На экран „Домой“»? Нажми «Ещё» в конце списка.':steps&&!installPrompt?'Может быть, копилка уже установлена: поищи иконку с подарком на телефоне.':'';
+  $('installHint').textContent=away?records.length?'Записи, сделанные здесь, в приложение не перейдут. Их нужно будет добавить заново.':'':isIOS()?records.length?'Записи из браузера сами не перейдут. Сохрани их в файл, а в приложении нажми «Перенести записи».':(safariVersion()>=27?'Нет трёх полосок? Нажми три точки или квадрат со стрелкой. ':safariVersion()>=26?'Нет трёх точек? Нажми три полоски слева от адреса. ':'Панели не видно? Коснись адреса сайта. ')+'Нет пункта «На экран „Домой“»? Нажми «Ещё» в конце списка.':steps&&!installPrompt?'Может быть, копилка уже установлена: поищи иконку с подарком на телефоне.':'';
   $('installHint').hidden=!$('installHint').textContent;
   $('installLater').textContent='Пока без установки';
 }
