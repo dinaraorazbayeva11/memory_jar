@@ -9,9 +9,13 @@ const HOURGLASS_LOW=[.050,-.521,-1.956,.043,-.039,-.520,-1.952,.047,.130,-.516,-
 // The camera of the pictures, in the coordinates of 900x540: place and radius of a bead.
 function hourglassSee(x,y,z,r=.045){const q=13.0228,dy=y+13,dz=z-.75,far=(dy*13-dz*.77)/q,up=(dy*.77+dz*13)/q,k=450*13/4.62/far;return[450+x*k,270-up*k,r*k]}
 const hourglassBead=(list,i)=>hourglassSee(list[i*4],list[i*4+1],list[i*4+2],list[i*4+3]);
-const hourglassSpot=i=>hourglassBead(HOURGLASS_LOW,i);
+// The first few beads are larger, so that they are not lost on the wide floor.
+function hourglassSpot(i,n=365){
+ const [x,y,r]=hourglassBead(HOURGLASS_LOW,i),k=n>24?1:1+.9*(1-n/25);if(k===1)return[x,y,r];
+ const [,y0,r0]=hourglassBead(HOURGLASS_LOW,0),floor=y0+r0;return[450+(x-450)*k,floor-(floor-y)*k,r*k]
+}
 function hourglassHit(e,n){
- const [u,v]=scenePoint(e);let best=-1,near=22;for(let i=0;i<Math.min(n,365);i++){const [x,y]=hourglassSpot(i),d=Math.hypot(x-u*900,y-v*540);if(d<near){near=d;best=i}}return best
+ const [u,v]=scenePoint(e);let best=-1,near=22;for(let i=0;i<Math.min(n,365);i++){const [x,y]=hourglassSpot(i,n),d=Math.hypot(x-u*900,y-v*540);if(d<near){near=d;best=i}}return best
 }
 function hourglassBeads(c,n,neck=true){
  const full=realImage(HOURGLASS_FULL);if(!full)return;
@@ -19,8 +23,13 @@ function hourglassBeads(c,n,neck=true){
  const put=([x,y,r])=>{c.moveTo(x+r,y);c.arc(x,y,r*1.03,0,7)};
  for(let i=0;i<365-n-falling;i++)put(hourglassBead(HOURGLASS_TOP,i));
  if(falling)put(hourglassSee(0,0,-.13));
- for(let i=0;i<n;i++)put(hourglassSpot(i));
- c.clip();c.drawImage(full,0,0,900,540);c.restore()
+ if(n>24)for(let i=0;i<n;i++)put(hourglassSpot(i));
+ c.clip();c.drawImage(full,0,0,900,540);c.restore();
+ if(n<=24)for(let i=n-1;i>=0;i--){
+  const[u,v,r]=hourglassBead(HOURGLASS_LOW,i),[x,y,q]=hourglassSpot(i,n),w=full.width/900,h=full.height/540;
+  c.save();c.fillStyle='rgba(30,14,5,.4)';c.beginPath();c.ellipse(x+q*.3,y+q*.85,q*1.1,q*.3,0,0,7);c.fill();
+  c.beginPath();c.arc(x,y,q,0,7);c.clip();c.drawImage(full,(u-r)*w,(v-r)*h,2*r*w,2*r*h,x-q,y-q,2*q,2*q);c.restore()
+ }
 }
 function hourglassPaint(canvas,n,specials){
  const c=canvas.getContext('2d'),room=realImage(HOURGLASS_ROOM);n=Math.max(0,Math.min(365,n));
@@ -29,7 +38,7 @@ function hourglassPaint(canvas,n,specials){
  hourglassBeads(c,n);
  // Only a special day shines: its bead is brighter than the rest and sparkles.
  if(specials)for(const i of specials)if(i<n){
-  const[x,y,r]=hourglassSpot(i);c.save();c.globalCompositeOperation='lighter';
+  const[x,y,r]=hourglassSpot(i,n);c.save();c.globalCompositeOperation='lighter';
   const h=c.createRadialGradient(x,y,r*.6,x,y,15);h.addColorStop(0,'rgba(255,222,140,.45)');h.addColorStop(.4,'rgba(255,200,100,.13)');h.addColorStop(1,'rgba(255,180,60,0)');c.fillStyle=h;c.fillRect(x-15,y-15,30,30);c.restore();
   const g=c.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r*1.15);g.addColorStop(0,'#fffdf0');g.addColorStop(.5,'#ffe08a');g.addColorStop(1,'#f0ac35');c.fillStyle=g;c.beginPath();c.arc(x,y,r*1.15,0,7);c.fill();
   hourglassGlint(c,x,y,8.5,.85)
@@ -43,7 +52,7 @@ function hourglassGlint(c,x,y,r,a){
 function animateHourglass(){
  if(activePage!=='home'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  cancelAnimationFrame(animFrame);const list=[...records].sort((a,b)=>a.date.localeCompare(b.date)),n=Math.min(365,list.length);if(!n)return;
- const own=list.findIndex(r=>r.date===selected),before=new Set([...specialIndices(list)].filter(i=>i!==own)),[landX,land]=hourglassSpot(Math.max(0,own)),special=specialIndices(list).has(own),t0=performance.now(),s=$('scene');
+ const own=list.findIndex(r=>r.date===selected),before=new Set([...specialIndices(list)].filter(i=>i!==own)),[landX,land]=hourglassSpot(Math.max(0,own),n),special=specialIndices(list).has(own),t0=performance.now(),s=$('scene');
  function frame(now){
   if(theme().id!=='hourglass'||activePage!=='home'){animFrame=0;return}
   const t=Math.min(1,(now-t0)/1800),c=s.getContext('2d'),fall=Math.max(0,Math.min(1,(t-.12)/.4));
