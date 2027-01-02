@@ -66,9 +66,14 @@ function renderInstall(){
   $('installLater').textContent='Пока без установки';
 }
 const appLink=(kind='gift')=>new URL('./?'+kind,location.href).href;
-// A short link: /g/al6mira on Vercel, where the preview names the giver, /g/?al6mira elsewhere.
+// A short link: /g/al6mira where a server answers and the preview names the giver, /g/?al6mira elsewhere.
+let giftServer=false;
+async function checkGiftServer(){
+  if(giftServer||!location.hostname.endsWith('.vercel.app')&&!window.giftServerTest)return;
+  try{const r=await fetch('g/'+Giver.write('Анна'));giftServer=r.ok&&(await r.text()).includes(Giver.line('Анна'))}catch{}
+}
 const giftFrom=()=>Giver.clean($('giftShareFrom').value);
-const giftUrl=()=>giftFrom()==='Динара'?appLink():new URL((giftFrom()&&location.hostname.endsWith('.vercel.app')?'g/':'g/?')+Giver.write(giftFrom()),location.href).href.replace(/\?~?$/,'');
+const giftUrl=()=>giftFrom()==='Динара'?appLink():new URL((giftFrom()&&giftServer?'g/':'g/?')+Giver.write(giftFrom()),location.href).href.replace(/\?~?$/,'');
 const copyAppLink=kind=>copyLink(appLink(kind));
 async function copyLink(url){
   try{await navigator.clipboard.writeText(url)}
@@ -77,6 +82,7 @@ async function copyLink(url){
 }
 function renderGiftShare(){$('giftShareSample').textContent=Giver.line(giftFrom());$('giftShareCopy').textContent='Скопировать ссылку'}
 function shareApp(){
+  checkGiftServer();
   $('giftShareFrom').value=Giver.clean(prefs.giftFrom??prefs.name);$('giftShareSend').hidden=!navigator.share;renderGiftShare();
   $('giftShareDialog').showModal();$('giftShareDialog').scrollTop=0;
 }
