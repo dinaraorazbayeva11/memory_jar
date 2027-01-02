@@ -111,6 +111,19 @@ function offerInstall(next){
   if($('installDialog').open)return;
   $('installDialog').addEventListener('close',next,{once:true});openInstall()
 }
+// A phone keeps the app open in the background for days. When somebody comes back after a break,
+// the new version replaces the old one, unless a note is being written or a window is open.
+function keepFresh(){
+  const sw=navigator.serviceWorker,had=!!sw.controller;let fresh=false,left=0,back=0;
+  const quiet=()=>!dirty&&recorder?.state!=='recording'&&!document.querySelector('dialog[open]')&&!document.documentElement.classList.contains('gift-open')&&!animFrame;
+  const renew=()=>{if(fresh&&back&&Date.now()-back<20000&&quiet())location.reload()};
+  sw.addEventListener('controllerchange',()=>{if(had){fresh=true;renew()}});
+  document.addEventListener('pointerdown',()=>{back=0},true);
+  sw.register('sw.js').then(reg=>document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){left=Date.now();return}
+    back=left&&Date.now()-left>120000?Date.now():0;if(back){renew();reg.update().catch(()=>{})}
+  })).catch(()=>{});
+}
 function wireInstall(){
   renderInstall();$('installOpen').onclick=$('installBarOpen').onclick=openInstall;
   $('installBarClose').onclick=()=>{prefs.installBarClosed=true;persist();renderInstall()};
@@ -122,5 +135,5 @@ function wireInstall(){
   $('giftShareSend').onclick=sendGift;$('giftShareCopy').onclick=copyGift;$('giftShareClose').onclick=()=>$('giftShareDialog').close();
   $('installOut').onclick=()=>setTimeout(()=>{if(!document.hidden){installHelp=true;renderInstall()}},2500);
   $('installNow').onclick=askInstall;
-  if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})
+  if('serviceWorker' in navigator&&window.isSecureContext)keepFresh()
 }
