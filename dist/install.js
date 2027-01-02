@@ -66,24 +66,24 @@ function renderInstall(){
   $('installLater').textContent='Пока без установки';
 }
 const appLink=(kind='gift')=>new URL('./?'+kind,location.href).href;
-// The page podarok.html has a preview without a name for messengers and leads to the signed gift.
-const giftFrom=()=>cleanGiver($('giftShareFrom').value);
-const giftUrl=()=>giftFrom()==='Динара'?appLink():new URL('podarok.html?'+new URLSearchParams({from:giftFrom()}),location.href).href;
+// A short link: /g/al6mira on Vercel, where the preview names the giver, /g/?al6mira elsewhere.
+const giftFrom=()=>Giver.clean($('giftShareFrom').value);
+const giftUrl=()=>giftFrom()==='Динара'?appLink():new URL((giftFrom()&&location.hostname.endsWith('.vercel.app')?'g/':'g/?')+Giver.write(giftFrom()),location.href).href.replace(/\?~?$/,'');
 const copyAppLink=kind=>copyLink(appLink(kind));
 async function copyLink(url){
   try{await navigator.clipboard.writeText(url)}
   catch{const t=document.createElement('textarea'),box=document.querySelector('dialog[open]')||document.body;t.value=url;t.readOnly=true;t.style.cssText='position:fixed;opacity:0';box.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){toast(url);return false}}
   toast('Ссылка скопирована');return true;
 }
-function renderGiftShare(){const name=giftFrom();$('giftShareSample').textContent=name?'От кого: '+name:'Без подписи';$('giftShareCopy').textContent='Скопировать ссылку'}
+function renderGiftShare(){$('giftShareSample').textContent=Giver.line(giftFrom());$('giftShareCopy').textContent='Скопировать ссылку'}
 function shareApp(){
-  $('giftShareFrom').value=cleanGiver(prefs.giftFrom??prefs.name);$('giftShareSend').hidden=!navigator.share;renderGiftShare();
+  $('giftShareFrom').value=Giver.clean(prefs.giftFrom??prefs.name);$('giftShareSend').hidden=!navigator.share;renderGiftShare();
   $('giftShareDialog').showModal();$('giftShareDialog').scrollTop=0;
 }
 function keepGiver(){if(prefs.giftFrom!==giftFrom()){prefs.giftFrom=giftFrom();persist()}}
 async function sendGift(){
   keepGiver();
-  if(navigator.share){try{await navigator.share({title:'Копилка на 2027 год',text:'Копилка на 2027 год: записывай, чем запомнился каждый день. Она у каждого своя, записи видишь только ты.',url:giftUrl()});$('giftShareDialog').close();return}catch(e){if(e.name==='AbortError')return}}
+  if(navigator.share){try{await navigator.share({title:Giver.line(giftFrom()),text:Giver.line(giftFrom())+': записывай, чем хорошим запомнился каждый день.',url:giftUrl()});$('giftShareDialog').close();return}catch(e){if(e.name==='AbortError')return}}
   await copyGift();
 }
 async function copyGift(){keepGiver();if(await copyLink(giftUrl()))$('giftShareCopy').textContent='Ссылка скопирована ✓'}

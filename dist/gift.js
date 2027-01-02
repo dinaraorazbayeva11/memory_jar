@@ -28,17 +28,6 @@ function closeGift(){
 // A link ending in ?gift shows the box to everybody, also to those
 // who have a diary. On Android such a link opens the installed app itself.
 const giftLink=new URLSearchParams(location.search).has('gift');
-// Whoever shares the diary signs the gift: ?gift&from=Анна. An empty "from" is a gift without
-// a signature; without "from" it is the gift of Динара, the author of the diary.
-const cleanGiver=s=>String(s||'').replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);
-function signGift(){
-  const from=new URLSearchParams(location.search).get('from');if(!giftLink||from===null)return;
-  const name=cleanGiver(from);if(name==='Динара')return;
-  const by=document.createElement('small');by.textContent='От кого: '+name;
-  $('giftTitle').replaceChildren('Тебе подарок',...(name?[by]:[]));
-  $('giftSign').replaceChildren('С Новым годом! ♡',...(name?[document.createElement('br'),name]:[]));
-  $('giftOpening').setAttribute('aria-label','Новогодний подарок'+(name?'. От кого: '+name:''));
-}
 // ?install comes from the gift opened inside Instagram: no second box, straight to installing.
 const installLink=new URLSearchParams(location.search).has('install');
 // Resolves at once for everybody who has already unwrapped the gift.
@@ -48,7 +37,6 @@ function firstGift(){
   return new Promise(showGift);
 }
 function wireGift(){
-  signGift();
   $('giftBox').onclick=openGiftBox;$('giftEnter').onclick=closeGift;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('gift-open')&&!document.documentElement.classList.contains('gift-first'))closeGift()});
 }
