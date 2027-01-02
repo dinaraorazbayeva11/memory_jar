@@ -66,15 +66,27 @@ function renderInstall(){
   $('installLater').textContent='Пока без установки';
 }
 const appLink=(kind='gift')=>new URL('./?'+kind,location.href).href;
-async function copyAppLink(kind){
-  try{await navigator.clipboard.writeText(appLink(kind))}
-  catch{const t=document.createElement('textarea'),box=document.querySelector('dialog[open]')||document.body;t.value=appLink(kind);t.readOnly=true;t.style.cssText='position:fixed;opacity:0';box.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){toast(appLink(kind));return false}}
+// The page podarok.html has a preview without a name for messengers and leads to the signed gift.
+const giftFrom=()=>cleanGiver($('giftShareFrom').value);
+const giftUrl=()=>giftFrom()==='Динара'?appLink():new URL('podarok.html?'+new URLSearchParams({from:giftFrom()}),location.href).href;
+const copyAppLink=kind=>copyLink(appLink(kind));
+async function copyLink(url){
+  try{await navigator.clipboard.writeText(url)}
+  catch{const t=document.createElement('textarea'),box=document.querySelector('dialog[open]')||document.body;t.value=url;t.readOnly=true;t.style.cssText='position:fixed;opacity:0';box.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){toast(url);return false}}
   toast('Ссылка скопирована');return true;
 }
-async function shareApp(){
-  if(navigator.share){try{await navigator.share({title:'Копилка на 2027 год',text:'Копилка на 2027 год: записывай, чем запомнился каждый день. Она у каждого своя, записи видишь только ты.',url:appLink()});return}catch(e){if(e.name==='AbortError')return}}
-  await copyAppLink();
+function renderGiftShare(){const name=giftFrom();$('giftShareSample').textContent=name?'От кого: '+name:'Без подписи';$('giftShareCopy').textContent='Скопировать ссылку'}
+function shareApp(){
+  $('giftShareFrom').value=cleanGiver(prefs.giftFrom??prefs.name);$('giftShareSend').hidden=!navigator.share;renderGiftShare();
+  $('giftShareDialog').showModal();$('giftShareDialog').scrollTop=0;
 }
+function keepGiver(){if(prefs.giftFrom!==giftFrom()){prefs.giftFrom=giftFrom();persist()}}
+async function sendGift(){
+  keepGiver();
+  if(navigator.share){try{await navigator.share({title:'Копилка на 2027 год',text:'Копилка на 2027 год: записывай, чем запомнился каждый день. Она у каждого своя, записи видишь только ты.',url:giftUrl()});$('giftShareDialog').close();return}catch(e){if(e.name==='AbortError')return}}
+  await copyGift();
+}
+async function copyGift(){keepGiver();if(await copyLink(giftUrl()))$('giftShareCopy').textContent='Ссылка скопирована ✓'}
 // The phone asks "Install?" itself. If it is not ready yet, wait a little, then show the menu way.
 async function askInstall(){
   const p=installPrompt;
@@ -100,6 +112,8 @@ function wireInstall(){
   $('onboardImport').hidden=!isInstalled();$('onboardImport').onclick=()=>{saveOnboardingFields();$('onboardingDialog').close();finishOnboarding();$('importFile').click()};
   $('installCopy').onclick=async()=>{if(await copyAppLink('install'))$('installCopy').textContent='Ссылка скопирована ✓'};
   for(const id of ['shareApp','shareAppFooter'])$(id).onclick=shareApp;
+  $('giftShareFrom').oninput=renderGiftShare;$('giftShareFrom').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
+  $('giftShareSend').onclick=sendGift;$('giftShareCopy').onclick=copyGift;$('giftShareClose').onclick=()=>$('giftShareDialog').close();
   $('installOut').onclick=()=>setTimeout(()=>{if(!document.hidden){installHelp=true;renderInstall()}},2500);
   $('installNow').onclick=askInstall;
   if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})
