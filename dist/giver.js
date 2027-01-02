@@ -29,6 +29,8 @@
   const SHE=set('айгерим назым жибек карлыгаш гульназ гулназ гульнар айнур айнұр гульжан аружан маржан балжан тогжан ботагоз айгуль асель алтынай толганай акмарай нурай кымбат жулдыз меруерт перизат айым камшат улжан лаззат эвелин кристин катрин элизабет маргарет ирэн элен мадлен жаннет');
   const SMALL=/^(семья|команда|коллектив|коллеги|друзья|подруг|родители|дети|соседи|одноклассники|ученики|любим|мо[йяи]$|тво[йяи]$|наш|ваш|мам|пап|бабушк|дедушк|сестр|брат|тёт|тет[яе]|дяд|тёщ|свекров|крёстн|муж$|жена$|сын$|дочь|дочк|внук|внучк|друг$|учитель)/i;
   function word(w,last){
+    // Foreign names and the form of a company stay as they are: от Dior, от ТОО «Сад».
+    if(/^[a-zà-ÿ0-9&.+'’!-]+$/i.test(w)||/^(ТОО|ИП|ООО|АО)$/i.test(w))return w;
     const l=w.toLowerCase(),up=s=>w[0]!==l[0]?s[0].toUpperCase()+s.slice(1):s,end=(n,s)=>w.slice(0,w.length-n)+s;
     if(ODD[l])return up(ODD[l]);if(SHE.has(l))return w;
     if(last){if(/(ов|ев|ёв|ин|ын)а$/.test(l))return end(1,'ой');if(/(ск|цк)ая$/.test(l))return end(2,'ой');if(/(ск|цк)ий$/.test(l))return end(2,'ого');if(/(ов|ев|ёв|ин|ын)$/.test(l))return w+'а';if(/(ых|их|ко|ого)$/.test(l))return w}
@@ -40,7 +42,8 @@
     return null;
   }
   function from(name){
-    name=clean(name);if(SMALL.test(name.split(/[ ,]/)[0]))name=name[0].toLowerCase()+name.slice(1);if(!/^[а-яёқғңөұүһіә, -]+$/i.test(name))return null;
+    name=clean(name);if(SMALL.test(name.split(/[ ,]/)[0]))name=name[0].toLowerCase()+name.slice(1);if(/^((ТОО|ИП|ООО|АО|компания|салон|магазин|кафе)\s)?[«"“].*[»"”]$/i.test(name))return'от '+name.replace(/^компания/i,'компании').replace(/^(салон|магазин)/i,'$1а');
+    if(!/^[а-яёқғңөұүһіәa-zà-ÿ0-9&.+'’!, -]+$/i.test(name))return null;
     const out=name.split(/(\s+и\s+|,\s*)/i).map((part,i)=>{
       if(i%2)return part;const w=part.trim().split(' ');
       // "Семья Ивановых": what follows is already in the right form.
