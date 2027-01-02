@@ -70,7 +70,7 @@ const appLink=(kind='gift')=>new URL('./?'+kind,location.href).href;
 let giftServer=false;
 async function checkGiftServer(){
   if(giftServer||!location.hostname.endsWith('.vercel.app')&&!window.giftServerTest)return;
-  try{const r=await fetch('g/'+Giver.write('Анна'));giftServer=r.ok&&(await r.text()).includes(Giver.line('Анна'))}catch{}
+  try{const r=await fetch('g/'+Giver.write('Анна'));giftServer=r.ok&&(await r.text()).includes(Giver.title('Анна'))}catch{}
 }
 const giftFrom=()=>Giver.clean($('giftShareFrom').value);
 const giftUrl=()=>giftFrom()==='Динара'?appLink():new URL((giftFrom()&&giftServer?'g/':'g/?')+Giver.write(giftFrom()),location.href).href.replace(/\?~?$/,'');
@@ -80,7 +80,7 @@ async function copyLink(url){
   catch{const t=document.createElement('textarea'),box=document.querySelector('dialog[open]')||document.body;t.value=url;t.readOnly=true;t.style.cssText='position:fixed;opacity:0';box.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){toast(url);return false}}
   toast('Ссылка скопирована');return true;
 }
-function renderGiftShare(){$('giftShareSample').textContent=Giver.line(giftFrom());$('giftShareCopy').textContent='Скопировать ссылку'}
+function renderGiftShare(){$('giftShareSample').textContent=Giver.title(giftFrom());$('giftShareCopy').textContent='Скопировать ссылку'}
 function shareApp(){
   checkGiftServer();
   $('giftShareFrom').value=Giver.clean(prefs.giftFrom??prefs.name);$('giftShareSend').hidden=!navigator.share;renderGiftShare();
@@ -89,7 +89,7 @@ function shareApp(){
 function keepGiver(){if(prefs.giftFrom!==giftFrom()){prefs.giftFrom=giftFrom();persist()}}
 async function sendGift(){
   keepGiver();
-  if(navigator.share){try{await navigator.share({title:Giver.line(giftFrom()),text:Giver.line(giftFrom())+': записывай, чем хорошим запомнился каждый день.',url:giftUrl()});$('giftShareDialog').close();return}catch(e){if(e.name==='AbortError')return}}
+  if(navigator.share){try{await navigator.share({title:Giver.title(giftFrom()),text:Giver.line(giftFrom())+': записывай, чем хорошим запомнился каждый день.',url:giftUrl()});$('giftShareDialog').close();return}catch(e){if(e.name==='AbortError')return}}
   await copyGift();
 }
 async function copyGift(){keepGiver();if(await copyLink(giftUrl()))$('giftShareCopy').textContent='Ссылка скопирована ✓'}
